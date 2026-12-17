@@ -63,7 +63,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {{-- Form Pengaturan --}}
         <div class="panel-card lg:col-span-8">
-            <form action="{{ route('pengaturan-umum.update') }}" method="POST" class="space-y-5">
+            <form action="{{ route('pengaturan-umum.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -82,6 +82,46 @@
                         >
                     </div>
                     @error('nama_sekolah')
+                        <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="keterangan_aplikasi" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Keterangan / Nama Sistem (Di Bawah Nama Sekolah)</label>
+                    <div class="relative">
+                        <i class="fas fa-tag absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500"></i>
+                        <input
+                            type="text"
+                            name="keterangan_aplikasi"
+                            id="keterangan_aplikasi"
+                            value="{{ old('keterangan_aplikasi', $settings['keterangan_aplikasi'] ?? 'SISKO (Sistem Informasi Sekolah)') }}"
+                            placeholder="Contoh: SISKO (Sistem Informasi Sekolah)"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400 transition @error('keterangan_aplikasi') border-rose-400 @enderror"
+                        >
+                    </div>
+                    @error('keterangan_aplikasi')
+                        <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="logo_sekolah" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Logo Sekolah (Opsional)</label>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                        <div class="w-14 h-14 rounded-full flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+                            <img src="{{ (!empty($settings['logo_sekolah']) && file_exists(public_path($settings['logo_sekolah']))) ? asset($settings['logo_sekolah']) : asset('images/logo-sekolah.jpg') }}" alt="Logo Sekolah" class="w-full h-full object-cover rounded-full">
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <input type="file" name="logo_sekolah" id="logo_sekolah" accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200 cursor-pointer">
+                            @if(!empty($settings['logo_sekolah']))
+                                <label class="inline-flex items-center gap-2 text-xs text-rose-600 font-semibold cursor-pointer">
+                                    <input type="checkbox" name="hapus_logo" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                                    <span>Hapus logo kustom (gunakan ikon sekolah default)</span>
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                    @error('logo_sekolah')
                         <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
                     @enderror
                 </div>

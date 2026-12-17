@@ -22,6 +22,7 @@ class Absensi extends Model
         'waktu_pulang',
         'status',
         'keterangan',
+        'status_verifikasi',
         'attachment', // Kolom baru untuk lampiran
     ];
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Absensi;
+use App\Models\ActivityLog;
 use App\Models\Siswa;
 use App\Models\Pengumuman;
 use App\Models\Setting;
@@ -79,6 +80,8 @@ class AbsensiController extends Controller
             'keterangan' => $keterangan,
         ]);
 
+        ActivityLog::record('Scan QR', "Mencatat kehadiran {$siswa->nama_siswa} ({$keterangan}).");
+
         return response()->json([
             'success' => true,
             'message' => $pesan,
@@ -146,6 +149,8 @@ class AbsensiController extends Controller
             'keterangan' => $keterangan,
         ]);
 
+        ActivityLog::record('Scan QR', "Mencatat kehadiran {$siswa->nama_siswa} ({$keterangan}).");
+
         return redirect()->route('absensi.siswa.dashboard', $siswa->nisn)
                          ->with('success', "Absensi berhasil dicatat! ({$keterangan})");
     }
@@ -179,13 +184,13 @@ class AbsensiController extends Controller
         // Unggah file lampiran
         $path = $request->file('attachment')->store('attachments', 'public');
 
-        // Simpan data absensi ke database
         Absensi::create([
             'siswa_id' => $siswa->id,
             'kelas_id' => $siswa->kelas_id,
             'tanggal' => Carbon::now()->toDateString(),
-            'status' => $request->status, // Status dari form (Izin/Sakit)
-            'attachment' => $path, // Simpan path file yang diunggah
+            'status' => $request->status,
+            'status_verifikasi' => 'Menunggu',
+            'attachment' => $path,
         ]);
 
         return redirect()->route('absensi.siswa.dashboard', $siswa->nisn)

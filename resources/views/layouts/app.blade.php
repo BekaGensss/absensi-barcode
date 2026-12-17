@@ -8,6 +8,15 @@
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
+    @php
+        $faviconPath = (!empty($settings['logo_sekolah']) && file_exists(public_path($settings['logo_sekolah'])))
+            ? asset($settings['logo_sekolah'])
+            : asset('images/logo-sekolah.jpg');
+    @endphp
+    <link rel="icon" type="image/jpeg" href="{{ $faviconPath }}">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ $faviconPath }}">
+    <link rel="apple-touch-icon" href="{{ $faviconPath }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,19 +37,42 @@
             color: #0f172a;
         }
 
-        /* Sidebar Cerah & Modern */
+        /* Sidebar Cerah & Modern (Sky Frosted Wave) */
         .sidebar {
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 32%, #ffffff 100%);
+            background:
+                radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.22), transparent 45%),
+                radial-gradient(circle at 90% 90%, rgba(20, 184, 166, 0.16), transparent 45%),
+                linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 48%, #ecfeff 100%);
             color: #475569;
             z-index: 50;
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
             overflow-y: auto;
-            border-right: 1px solid #e2e8f0;
-            box-shadow: 4px 0 24px rgba(14, 165, 233, 0.06);
+            border-right: 1.5px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 4px 0 24px rgba(14, 165, 233, 0.08);
             transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1), transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+        }
+
+        .sidebar-wave {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            line-height: 0;
+            opacity: 0.7;
+        }
+
+        .sidebar > * {
+            position: relative;
+            z-index: 1;
         }
 
         .sidebar::-webkit-scrollbar { width: 5px; }
@@ -48,38 +80,63 @@
         .sidebar::-webkit-scrollbar-track { background: transparent; }
 
         .sidebar-brand {
-            height: 68px;
-            padding: 0 18px;
+            min-height: 68px;
+            padding: 12px 16px;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             border-bottom: 1px solid #e0f2fe;
             flex-shrink: 0;
             text-decoration: none;
         }
 
         .sidebar-brand-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-            color: #ffffff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: transparent;
+            padding: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.05rem;
             flex-shrink: 0;
-            box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(14, 165, 233, 0.22);
+        }
+
+        .sidebar-brand-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
         }
 
         .sidebar-brand-text {
-            font-size: 0.98rem;
-            font-weight: 800;
-            color: #0f172a;
-            letter-spacing: -0.02em;
-            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
             opacity: 1;
             transition: opacity 0.2s ease, width 0.2s ease;
+        }
+
+        .sidebar-brand-title {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.015em;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .sidebar-brand-sub {
+            font-size: 0.67rem;
+            font-weight: 600;
+            color: #0284c7;
+            line-height: 1.25;
+            margin-top: 2px;
+            word-break: break-word;
         }
 
         /* Main Content */
@@ -88,6 +145,16 @@
             transition: margin-left 0.32s cubic-bezier(0.4, 0, 0.2, 1);
             background-color: #f4f8fc;
             min-width: 0;
+        }
+
+        .content-with-school-bg {
+            background-image:
+                linear-gradient(180deg, rgba(240, 249, 255, 0.80) 0%, rgba(248, 250, 252, 0.86) 100%),
+                url('{{ asset('images/bg_sekolah.png') }}');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
         }
 
         /* Top Header Cerah */
@@ -159,7 +226,7 @@
         .nav-link {
             width: 100%;
             padding: 11px 14px;
-            border-radius: 12px;
+            border-radius: 16px;
             font-size: 0.88rem;
             font-weight: 600;
             color: #475569;
@@ -232,7 +299,7 @@
         .submenu-link {
             padding: 9px 14px 9px 44px;
             display: block;
-            border-radius: 10px;
+            border-radius: 14px;
             font-size: 0.84rem;
             font-weight: 500;
             color: #64748b;
@@ -258,7 +325,7 @@
         .sidebar-toggle-btn {
             width: 40px;
             height: 40px;
-            border-radius: 12px;
+            border-radius: 14px;
             border: 1px solid rgba(56, 189, 248, 0.4);
             background: #ffffff;
             color: #0284c7;
@@ -334,15 +401,16 @@
         <aside id="sidebar" class="sidebar fixed z-50 h-screen">
             <a href="{{ route('dashboard') }}" class="sidebar-brand" title="Dashboard">
                 <div class="sidebar-brand-icon">
-                    <i class="fas fa-qrcode"></i>
+                    <img src="{{ (!empty($settings['logo_sekolah']) && file_exists(public_path($settings['logo_sekolah']))) ? asset($settings['logo_sekolah']) : asset('images/logo-sekolah.jpg') }}" alt="Logo Sekolah" class="w-full h-full object-cover rounded-full">
                 </div>
-                <span class="sidebar-brand-text">
-                    @if(isset($settings['nama_sekolah']))
-                        {{ $settings['nama_sekolah'] }}
-                    @else
-                        ABSENSI SEKOLAH
-                    @endif
-                </span>
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-title">
+                        {{ !empty($settings['nama_sekolah']) ? $settings['nama_sekolah'] : 'SMK TEKNIK INFORMATIKA' }}
+                    </span>
+                    <span class="sidebar-brand-sub">
+                        {{ !empty($settings['keterangan_aplikasi']) ? $settings['keterangan_aplikasi'] : 'SISKO (Sistem Informasi Sekolah)' }}
+                    </span>
+                </div>
             </a>
 
             <nav class="flex-1 px-3 py-4 space-y-1.5">
@@ -350,21 +418,17 @@
                 <ul class="space-y-1">
                     @php
                         $u = Auth::user();
-                        $hasMasterMenu = $u->hasMenuAccess('siswa') || $u->hasMenuAccess('wali_kelas') || $u->hasMenuAccess('kelas') || $u->hasMenuAccess('tahun_ajaran') || $u->hasMenuAccess('absen_kelas');
+                        $hasMasterMenu = $u->hasMenuAccess('siswa') || $u->hasMenuAccess('cetak_qr') || $u->hasMenuAccess('wali_kelas') || $u->hasMenuAccess('kelas') || $u->hasMenuAccess('tahun_ajaran') || $u->hasMenuAccess('jadwal_mengajar');
                     @endphp
 
                     @if($u->hasMenuAccess('dashboard'))
                         <li>
-                            <button type="button" class="nav-link {{ is_parent_active(['dashboard']) }}" title="Dashboard" onclick="toggleSubMenu('utama-submenu', this)">
+                            <a href="{{ route('dashboard') }}" class="nav-link {{ is_active('dashboard') }}" title="Dashboard">
                                 <span class="nav-link-inner">
                                     <i class="fas fa-house nav-icon"></i>
-                                    <span class="nav-label">Utama</span>
+                                    <span class="nav-label">Dashboard</span>
                                 </span>
-                                <i class="fas fa-chevron-down nav-chevron"></i>
-                            </button>
-                            <ul id="utama-submenu" class="submenu mt-1 space-y-1">
-                                <li><a href="{{ route('dashboard') }}" class="submenu-link {{ is_active('dashboard') }}">Dashboard</a></li>
-                            </ul>
+                            </a>
                         </li>
                     @endif
 
@@ -379,9 +443,31 @@
                         </li>
                     @endif
 
-                    @if($u->hasMenuAccess('kehadiran') || $u->hasMenuAccess('rekap_absensi'))
+                    @if($u->hasMenuAccess('absen_kelas'))
                         <li>
-                            <button type="button" class="nav-link {{ is_parent_active(['kehadiran', 'rekap-absensi']) }}" title="Rekap Absensi" onclick="toggleSubMenu('rekap-submenu', this)">
+                            <a href="{{ route('absen-kelas.index') }}" class="nav-link {{ is_active('absen-kelas.index') }}" title="Absen Kelas">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-clipboard-user nav-icon"></i>
+                                    <span class="nav-label">Absen Kelas</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if($u->hasMenuAccess('verifikasi_izin'))
+                        <li>
+                            <a href="{{ route('verifikasi-izin.index') }}" class="nav-link {{ is_active('verifikasi-izin.index') }}" title="Verifikasi Izin">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-file-circle-check nav-icon"></i>
+                                    <span class="nav-label">Verifikasi Izin</span>
+                                </span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @if($u->hasMenuAccess('kehadiran') || $u->hasMenuAccess('rekap_absensi') || $u->hasMenuAccess('rekap_terlambat'))
+                        <li>
+                            <button type="button" class="nav-link {{ is_parent_active(['kehadiran', 'rekap-absensi', 'rekap-terlambat']) }}" title="Rekap Absensi" onclick="toggleSubMenu('rekap-submenu', this)">
                                 <span class="nav-link-inner">
                                     <i class="fas fa-chart-pie nav-icon"></i>
                                     <span class="nav-label">Rekap</span>
@@ -395,6 +481,9 @@
                                 @if($u->hasMenuAccess('rekap_absensi'))
                                     <li><a href="{{ route('rekap-absensi') }}" class="submenu-link {{ is_active('rekap-absensi') }}">Rekap Absensi</a></li>
                                 @endif
+                                @if($u->hasMenuAccess('rekap_terlambat'))
+                                    <li><a href="{{ route('rekap.terlambat') }}" class="submenu-link {{ is_active('rekap.terlambat') }}">Laporan Terlambat</a></li>
+                                @endif
                             </ul>
                         </li>
                     @endif
@@ -405,7 +494,7 @@
 
                     @if($hasMasterMenu)
                         <li>
-                            <button type="button" class="nav-link {{ is_parent_active(['siswa', 'wali-kelas', 'kelas', 'tahun-ajaran', 'absen-kelas']) }}" title="Data Master" onclick="toggleSubMenu('master-submenu', this)">
+                            <button type="button" class="nav-link {{ is_parent_active(['siswa', 'wali-kelas', 'kelas', 'tahun-ajaran', 'jadwal-mengajar']) }}" title="Data Master" onclick="toggleSubMenu('master-submenu', this)">
                                 <span class="nav-link-inner">
                                     <i class="fas fa-layer-group nav-icon"></i>
                                     <span class="nav-label">Master</span>
@@ -416,6 +505,9 @@
                                 @if($u->hasMenuAccess('siswa'))
                                     <li><a href="{{ route('siswa.index') }}" class="submenu-link {{ is_active('siswa.index') }}">Siswa</a></li>
                                 @endif
+                                @if($u->hasMenuAccess('cetak_qr'))
+                                    <li><a href="{{ route('siswa.cetak-qr') }}" class="submenu-link {{ is_active('siswa.cetak-qr') }}">Cetak Kartu QR</a></li>
+                                @endif
                                 @if($u->hasMenuAccess('wali_kelas'))
                                     <li><a href="{{ route('wali-kelas.index') }}" class="submenu-link {{ is_active('wali-kelas.index') }}">Wali Kelas</a></li>
                                 @endif
@@ -425,36 +517,40 @@
                                 @if($u->hasMenuAccess('tahun_ajaran'))
                                     <li><a href="{{ route('tahun-ajaran.index') }}" class="submenu-link {{ is_active('tahun-ajaran.index') }}">Tahun Ajaran</a></li>
                                 @endif
-                                @if($u->hasMenuAccess('absen_kelas'))
-                                    <li><a href="{{ route('absen-kelas.index') }}" class="submenu-link {{ is_active('absen-kelas.index') }}">Absen Kelas</a></li>
+                                @if($u->hasMenuAccess('jadwal_mengajar'))
+                                    <li><a href="{{ route('jadwal-mengajar.index') }}" class="submenu-link {{ is_active('jadwal-mengajar.index') }}">Mapel & Jadwal</a></li>
                                 @endif
                             </ul>
                         </li>
                     @endif
 
-                    <li>
-                        <button type="button" class="nav-link {{ is_parent_active(['users', 'pengaturan-umum', 'pengumuman', 'profil']) }}" title="Pengaturan" onclick="toggleSubMenu('pengaturan-submenu', this)">
-                            <span class="nav-link-inner">
-                                <i class="fas fa-sliders nav-icon"></i>
-                                <span class="nav-label">Pengaturan</span>
-                            </span>
-                            <i class="fas fa-chevron-down nav-chevron"></i>
-                        </button>
-                        <ul id="pengaturan-submenu" class="submenu mt-1 space-y-1">
-                            @if($u->role === 'admin')
-                                <li><a href="{{ route('users.index') }}" class="submenu-link {{ is_active('users.index') }}">Kelola User</a></li>
-                                <li><a href="{{ route('pengaturan-umum') }}" class="submenu-link {{ is_active('pengaturan-umum') }}">Pengaturan Umum</a></li>
-                            @endif
-                            @if($u->hasMenuAccess('pengumuman'))
-                                <li><a href="{{ route('pengumuman.index') }}" class="submenu-link {{ is_active('pengumuman.index') }}">Pengumuman</a></li>
-                            @endif
-                            <li><a href="{{ route('profil') }}" class="submenu-link {{ is_active('profil') }}">Profil</a></li>
-                        </ul>
-                    </li>
+                    @if($u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
+                        <li>
+                            <button type="button" class="nav-link {{ is_parent_active(['users', 'pengaturan-umum', 'pengumuman', 'log-aktivitas']) }}" title="Pengaturan" onclick="toggleSubMenu('pengaturan-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-sliders nav-icon"></i>
+                                    <span class="nav-label">Pengaturan</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="pengaturan-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->role === 'admin')
+                                    <li><a href="{{ route('users.index') }}" class="submenu-link {{ is_active('users.index') }}">Kelola User</a></li>
+                                    <li><a href="{{ route('pengaturan-umum') }}" class="submenu-link {{ is_active('pengaturan-umum') }}">Pengaturan Umum</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('pengumuman'))
+                                    <li><a href="{{ route('pengumuman.index') }}" class="submenu-link {{ is_active('pengumuman.index') }}">Pengumuman</a></li>
+                                @endif
+                                @if($u->role === 'admin')
+                                    <li><a href="{{ route('log-aktivitas.index') }}" class="submenu-link {{ is_active('log-aktivitas.index') }}">Log Aktivitas</a></li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
                 </ul>
             </nav>
 
-            <div class="mt-auto p-3 border-t border-slate-100">
+            <div class="mt-auto p-3 border-t border-sky-200/70">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="nav-link text-rose-600 hover:bg-rose-50 hover:text-rose-700" title="Logout">
@@ -464,6 +560,13 @@
                         </span>
                     </button>
                 </form>
+            </div>
+
+            <div class="sidebar-wave" aria-hidden="true">
+                <svg viewBox="0 0 300 120" preserveAspectRatio="none" class="w-full h-24">
+                    <path d="M0,48 C65,85 135,15 215,52 C255,70 282,60 300,45 L300,120 L0,120 Z" fill="rgba(56, 189, 248, 0.16)"></path>
+                    <path d="M0,78 C75,45 155,105 230,72 C265,56 285,68 300,76 L300,120 L0,120 Z" fill="rgba(16, 185, 129, 0.14)"></path>
+                </svg>
             </div>
         </aside>
 
@@ -488,9 +591,6 @@
                         <a href="{{ route('profil') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700">
                             <i class="fas fa-user mr-2 text-sky-500"></i> Profil
                         </a>
-                        <a href="{{ route('pengaturan-umum') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700">
-                            <i class="fas fa-sliders mr-2 text-sky-500"></i> Pengaturan
-                        </a>
                         <div class="border-t border-slate-100 my-1"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -502,7 +602,7 @@
                 </div>
             </header>
 
-            <main class="flex-1 p-6 overflow-y-auto">
+            <main class="flex-1 p-6 overflow-y-auto content-with-school-bg">
                 @yield('content')
             </main>
         </div>

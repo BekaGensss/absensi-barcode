@@ -180,4 +180,21 @@ class SiswaController extends Controller
         $siswa->qr_code_path = $fileName;
         $siswa->save();
     }
+
+    /**
+     * Menampilkan halaman cetak kartu QR massal per kelas.
+     */
+    public function cetakKartuQr(Request $request)
+    {
+        $kelas = Kelas::orderBy('nama_kelas')->get();
+        $kelas_id = $request->input('kelas_id');
+
+        $query = Siswa::with('kelas')->whereNotNull('qr_code_path')->orderBy('nama_siswa');
+        if ($kelas_id) {
+            $query->where('kelas_id', $kelas_id);
+        }
+        $siswaList = $query->get();
+
+        return view('siswa.cetak-qr', compact('kelas', 'kelas_id', 'siswaList'));
+    }
 }

@@ -26,15 +26,41 @@ class PengaturanController extends Controller
     {
         $request->validate([
             'nama_sekolah' => 'required|string|max:255',
+            'keterangan_aplikasi' => 'nullable|string|max:255',
             'alamat_sekolah' => 'nullable|string|max:500',
             'jam_masuk' => 'nullable|string|max:10',
             'jam_pulang' => 'nullable|string|max:10',
+            'logo_sekolah' => 'nullable|image|mimes:png,jpg,jpeg,webp,svg|max:2048',
         ]);
 
-        foreach (['nama_sekolah', 'alamat_sekolah', 'jam_masuk', 'jam_pulang'] as $key) {
+        foreach (['nama_sekolah', 'keterangan_aplikasi', 'alamat_sekolah', 'jam_masuk', 'jam_pulang'] as $key) {
             Setting::updateOrCreate(
                 ['key' => $key],
                 ['value' => $request->input($key, '') ?? '']
+            );
+        }
+
+        if ($request->boolean('hapus_logo')) {
+            $oldLogo = Setting::where('key', 'logo_sekolah')->value('value');
+            if ($oldLogo && file_exists(public_path($oldLogo))) {
+                @unlink(public_path($oldLogo));
+            }
+            Setting::updateOrCreate(['key' => 'logo_sekolah'], ['value' => '']);
+        } elseif ($request->hasFile('logo_sekolah')) {
+            $oldLogo = Setting::where('key', 'logo_sekolah')->value('value');
+            if ($oldLogo && file_exists(public_path($oldLogo))) {
+                @unlink(public_path($oldLogo));
+            }
+            $dir = public_path('uploads/logo');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('logo_sekolah');
+            $filename = 'logo_sekolah_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            Setting::updateOrCreate(
+                ['key' => 'logo_sekolah'],
+                ['value' => 'uploads/logo/' . $filename]
             );
         }
 

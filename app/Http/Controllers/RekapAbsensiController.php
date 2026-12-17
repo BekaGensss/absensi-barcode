@@ -213,4 +213,30 @@ class RekapAbsensiController extends Controller
             'rekap_harian_' . $tanggal . '_rapi.xlsx'
         );
     }
+
+    /**
+     * Menampilkan laporan siswa yang terlambat berdasarkan jam_masuk.
+     */
+    public function terlambat(Request $request)
+    {
+        $kelas = Kelas::orderBy('nama_kelas')->get();
+        $kelas_id = $request->input('kelas_id');
+        $bulan = (int) $request->input('bulan', Carbon::today()->month);
+        $tahun = (int) $request->input('tahun', Carbon::today()->year);
+
+        $query = Absensi::where('keterangan', 'like', 'Terlambat%')
+            ->whereMonth('tanggal', $bulan)
+            ->whereYear('tanggal', $tahun)
+            ->with(['siswa', 'kelas'])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('waktu_absen');
+
+        if ($kelas_id) {
+            $query->where('kelas_id', $kelas_id);
+        }
+
+        $terlambat = $query->get();
+
+        return view('rekap.terlambat', compact('kelas', 'kelas_id', 'bulan', 'tahun', 'terlambat'));
+    }
 }

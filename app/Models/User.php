@@ -21,12 +21,16 @@ class User extends Authenticatable
     public const AVAILABLE_MENUS = [
         'dashboard' => 'Dashboard',
         'absensi_qr' => 'Absen QR',
+        'verifikasi_izin' => 'Verifikasi Izin / Sakit',
         'kehadiran' => 'Kehadiran Harian',
         'rekap_absensi' => 'Rekap Absensi',
+        'rekap_terlambat' => 'Laporan Keterlambatan',
         'siswa' => 'Master Siswa',
+        'cetak_qr' => 'Cetak Kartu QR Massal',
         'wali_kelas' => 'Master Wali Kelas',
         'kelas' => 'Master Kelas',
         'tahun_ajaran' => 'Master Tahun Ajaran',
+        'jadwal_mengajar' => 'Mapel & Jadwal Mengajar',
         'absen_kelas' => 'Absen Kelas Manual',
         'pengumuman' => 'Pengumuman',
     ];

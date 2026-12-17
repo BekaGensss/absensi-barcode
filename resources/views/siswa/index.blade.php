@@ -59,6 +59,12 @@
                     <i class="fa-solid fa-users"></i>
                     <span>{{ $siswa->count() }} Siswa</span>
                 </span>
+                @if(auth()->user()?->hasMenuAccess('cetak_qr'))
+                    <a href="{{ route('siswa.cetak-qr') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-sm border border-white/30 text-white text-sm font-bold shadow-sm transition">
+                        <i class="fa-solid fa-print"></i>
+                        <span>Cetak Kartu QR</span>
+                    </a>
+                @endif
                 <a href="{{ route('siswa.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-sky-700 hover:bg-sky-50 text-sm font-bold shadow-sm transition">
                     <i class="fas fa-plus"></i>
                     <span>Tambah Siswa</span>

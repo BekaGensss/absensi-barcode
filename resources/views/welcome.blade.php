@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'Sistem Absensi Sekolah') }} — Presensi Digital Modern</title>
+    @php
+        $welcomeLogo = \App\Models\Setting::where('key', 'logo_sekolah')->value('value');
+        $welcomeLogoUrl = ($welcomeLogo && file_exists(public_path($welcomeLogo))) ? asset($welcomeLogo) : asset('images/logo-sekolah.jpg');
+        $welcomeSchoolName = \App\Models\Setting::where('key', 'nama_sekolah')->value('value') ?: 'SMK TEKNIK INFORMATIKA';
+        $welcomeSystemSub = \App\Models\Setting::where('key', 'keterangan_aplikasi')->value('value') ?: 'SISKO (Sistem Informasi Sekolah)';
+    @endphp
+    <link rel="icon" type="image/jpeg" href="{{ $welcomeLogoUrl }}">
+    <link rel="shortcut icon" type="image/jpeg" href="{{ $welcomeLogoUrl }}">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -192,13 +200,11 @@
         }
 
         .brand-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            object-fit: contain;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            padding: 4px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            padding: 0;
             box-shadow: var(--shadow-sm);
         }
 
@@ -947,10 +953,10 @@
     <header class="navbar">
         <div class="container navbar-inner">
             <a href="{{ url('/') }}" class="brand">
-                <img src="{{ asset('images/Logo_Bk.png') }}" alt="Logo Sekolah" class="brand-logo" onerror="this.style.display='none'">
+                <img src="{{ $welcomeLogoUrl }}" alt="Logo Sekolah" class="brand-logo">
                 <div>
-                    <span>{{ config('app.name', 'Sistem Absensi') }}</span>
-                    <span class="brand-sub">Portal Presensi Digital</span>
+                    <span>{{ $welcomeSchoolName }}</span>
+                    <span class="brand-sub">{{ $welcomeSystemSub }}</span>
                 </div>
             </a>
 
