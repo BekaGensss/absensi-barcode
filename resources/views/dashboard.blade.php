@@ -2,477 +2,313 @@
 
 @section('title', 'Dashboard Absensi Siswa')
 
-@section('head')
-{{-- Memuat font Inter dari Google Fonts untuk tampilan yang modern --}}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-@endsection
-
 @section('content')
-{{-- Bagian Styles CSS untuk Tampilan & Animasi --}}
 <style>
-    /* Menggunakan font Inter yang modern dan mudah dibaca */
-    body {
-        font-family: 'Inter', sans-serif;
-    }
-    
-    /* Palet warna, bayangan, dan border yang bersih dan profesional */
-    :root {
-        --text-color-light: #f7fafc;
-        --text-color-dark: #1f2937; /* Warna teks utama gelap (hitam) */
-        --text-color-secondary: #6b7280;
-        --shadow-light: 0 8px 16px rgba(0,0,0,0.1);
-        --shadow-hover-light: 0 16px 32px rgba(0,0,0,0.2);
-        --shadow-dark: 0 8px 16px rgba(0,0,0,0.3);
-        --shadow-hover-dark: 0 16px 32px rgba(0,0,0,0.5);
-        --bg-glass-light: rgba(255, 255, 255, 0.8);
-        --bg-glass-dark: rgba(45, 55, 72, 0.6);
-        --border-glass-light: rgba(226, 232, 240, 0.5);
-        --border-glass-dark: rgba(74, 85, 104, 0.5);
-    }
-    
-    .dark {
-        --text-color-dark: #f7fafc; /* Warna teks utama gelap (putih untuk dark mode) */
-        --text-color-light: #1a202c;
-    }
-    
-    /* Gaya Card Dashboard yang Diperbarui dengan Gradient */
-    .dashboard-card {
-        padding: 2.5rem;
-        border-radius: 1.5rem;
-        box-shadow: var(--shadow-light);
-        transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    .hero-banner {
+        background: linear-gradient(125deg, #0ea5e9 0%, #2563eb 55%, #4f46e5 100%);
+        border-radius: 22px;
+        padding: 26px 28px;
+        color: #ffffff;
+        box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
         position: relative;
         overflow: hidden;
-        color: var(--text-color-light); /* Warna teks default untuk card */
-        border: 1px solid transparent; /* Border transparan default */
-    }
-    .dark .dashboard-card {
-        box-shadow: var(--shadow-dark);
-        color: var(--text-color-light);
-    }
-    
-    /* Efek hover yang lebih dramatis dan halus */
-    .dashboard-card:hover {
-        transform: translateY(-12px) scale(1.02);
-        box-shadow: var(--shadow-hover-light);
-    }
-    .dark .dashboard-card:hover {
-        box-shadow: var(--shadow-hover-dark);
-    }
-    
-    /* Warna Gradient untuk Setiap Card */
-    .card-total-siswa { background-image: linear-gradient(135deg, #4299e1 0%, #3182ce 100%); }
-    .card-kehadiran { background-image: linear-gradient(135deg, #48bb78 0%, #38a169 100%); }
-    .card-izin-sakit { background-image: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%); }
-    .card-tidak-hadir { background-image: linear-gradient(135deg, #f56565 0%, #e53e3e 100%); }
-    
-    .card-grafik, .card-notifikasi, .card-absensi-list {
-        background-color: var(--bg-glass-light);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid var(--border-glass-light);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-        color: var(--text-color-dark);
-    }
-    .dark .card-grafik, .dark .card-notifikasi, .dark .card-absensi-list {
-        background-color: var(--bg-glass-dark);
-        border: 1px solid var(--border-glass-dark);
-        box-shadow: 0 10px 25px var(--shadow-dark);
-        color: var(--text-color-light);
-    }
-    
-    .card-label {
-        font-size: 1.1rem;
-        font-weight: 500;
-        margin-bottom: 0.5rem;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-    }
-    .card-value {
-        font-size: 4.5rem;
-        font-weight: 800;
-        line-height: 1;
-        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
     }
 
-    /* Perbaikan untuk teks di card non-gradient */
-    .card-grafik .card-label, .card-notifikasi .card-label, .card-absensi-list .card-label { 
-        color: var(--text-color-dark); /* Warna hitam/gelap */
-        text-shadow: none; 
-    }
-    .card-grafik .card-value, .card-notifikasi .card-value, .card-absensi-list .card-value { 
-        color: var(--text-color-dark); /* Warna hitam/gelap */
-        text-shadow: none;
-    }
-    .dark .card-grafik .card-label, .dark .card-notifikasi .card-label, .dark .card-absensi-list .card-label { 
-        color: var(--text-color-secondary); 
-    }
-    .dark .card-grafik .card-value, .dark .card-notifikasi .card-value, .dark .card-absensi-list .card-value { 
-        color: var(--text-color-light); 
-    }
-    
-    .icon-placeholder {
+    .hero-banner::after {
+        content: '';
         position: absolute;
-        top: 2rem;
-        right: 2.5rem;
-        font-size: 6rem;
-        opacity: 0.2;
-        filter: drop-shadow(0 0 10px rgba(0,0,0,0.2));
-        transition: transform 0.4s ease;
-    }
-    .dashboard-card:hover .icon-placeholder {
-        transform: rotate(10deg) scale(1.1);
-    }
-
-    /* Ikon baru */
-    .icon-users::before { content: '\f0c0'; }
-    .icon-clipboard-check::before { content: '\f465'; }
-    .icon-hospital-user::before { content: '\f80d'; }
-    .icon-user-slash::before { content: '\f506'; }
-    .icon-bell::before { content: '\f0f3'; }
-    .icon-user-check::before { content: '\f4fc'; }
-    
-    /* Animasi saat Card muncul */
-    .animated-card {
-        animation: fadeInSlideUp 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-    }
-    @keyframes fadeInSlideUp {
-        from { opacity: 0; transform: translateY(40px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    /* Animasi untuk Header */
-    .animate-fadeInUp {
-        animation: fadeInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-    }
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    /* Perbaikan Khusus untuk Header */
-    .dashboard-header-h1 {
-        font-size: 3.5rem;
-        font-weight: 800;
-        color: var(--text-color-dark);
-        transition: color 0.3s ease;
-        text-shadow: none;
-    }
-    .dark .dashboard-header-h1 {
-        color: var(--text-color-light);
-    }
-    .dashboard-header-p {
-        color: var(--text-color-secondary);
-        transition: color 0.3s ease;
-    }
-    .dark .dashboard-header-p {
-        color: var(--text-color-secondary);
-    }
-
-    /* Scrollbar yang lebih rapi untuk Notifikasi */
-    .custom-scrollbar::-webkit-scrollbar { width: 8px; }
-    .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 4px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.3); border-radius: 4px; }
-    .dark .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); }
-    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); }
-
-    /* Gaya untuk notifikasi yang diperbarui */
-    .notification-item {
-        background-color: rgba(255,255,255,0.6);
-        border: 1px solid rgba(0,0,0,0.1);
-        backdrop-filter: blur(5px);
-        transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        border-radius: 0.75rem;
-    }
-    .dark .notification-item {
-        background-color: rgba(0,0,0,0.2);
-        border: 1px solid rgba(255,255,255,0.1);
-    }
-    .notification-item:hover {
-        background-color: rgba(59, 130, 246, 0.1);
-        transform: scale(1.02);
-    }
-    .notification-title { color: var(--text-color-dark); }
-    .notification-content { color: var(--text-color-secondary); }
-    .dark .notification-title { color: var(--text-color-dark); }
-    .dark .notification-content { color: var(--text-color-secondary); }
-
-    /* Gaya untuk daftar absensi */
-    .absensi-list-item {
-        display: flex;
-        align-items: center;
-        padding: 1rem;
-        background-color: rgba(255, 255, 255, 0.5);
-        border-radius: 0.75rem;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    }
-    .dark .absensi-list-item {
-        background-color: rgba(0, 0, 0, 0.1);
-    }
-    .absensi-list-item:hover {
-        transform: translateX(5px) scale(1.01);
-    }
-    .avatar-absensi {
-        width: 40px;
-        height: 40px;
+        top: -40%;
+        right: -8%;
+        width: 280px;
+        height: 280px;
         border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid;
-    }
-    
-    /* Perbaikan badge status */
-    .badge-status {
-        padding: 0.4rem 1rem;
-        border-radius: 9999px;
-        font-weight: 700;
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        white-space: nowrap;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        transition: all 0.3s ease-in-out;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+        pointer-events: none;
     }
 
-    .badge-hadir {
-        background-color: #22c55e;
-        color: white;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
-    .badge-izin {
-        background-color: #f97316;
-        color: white;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
-    .badge-sakit {
-        background-color: #eab308;
-        color: white;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.15);
-    }
-    .badge-alfa {
-        background-color: #ef4444;
-        color: white;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+    .kpi-card {
+        border-radius: 20px;
+        padding: 20px 22px;
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        border: 1px solid transparent;
     }
 
-    /* Efek hover pada badge */
-    .badge-status:hover {
-        transform: scale(1.05);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    .kpi-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
     }
 
-    /* Kelas untuk warna border avatar */
-    .border-hadir { border-color: #22c55e; }
-    .border-izin { border-color: #f97316; }
-    .border-sakit { border-color: #eab308; }
-    .border-alfa { border-color: #ef4444; }
-
-    /* Warna teks khusus untuk daftar absensi */
-    .nama-siswa-hadir {
-        color: #1f2937; /* Hitam */
-        font-weight: 600;
-        transition: color 0.3s ease;
-    }
-    .kelas-siswa-hadir {
-        color: #6b7280; /* Abu-abu gelap */
-        font-size: 0.875rem;
-        transition: color 0.3s ease;
+    .kpi-blue {
+        background: linear-gradient(145deg, #e0f2fe 0%, #f0f9ff 100%);
+        border-color: #bae6fd;
     }
 
-    /* Warna teks khusus untuk dark mode */
-    .dark .nama-siswa-hadir {
-        color: #f3f4f6; /* Putih */
+    .kpi-green {
+        background: linear-gradient(145deg, #d1fae5 0%, #ecfdf5 100%);
+        border-color: #a7f3d0;
     }
-    .dark .kelas-siswa-hadir {
-        color: #9ca3af; /* Abu-abu muda */
+
+    .kpi-amber {
+        background: linear-gradient(145deg, #fef3c7 0%, #fffbeb 100%);
+        border-color: #fde68a;
     }
+
+    .kpi-rose {
+        background: linear-gradient(145deg, #ffe4e6 0%, #fff1f2 100%);
+        border-color: #fecdd3;
+    }
+
+    .panel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 22px 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 </style>
 
-{{-- Konten Utama Dashboard --}}
-<div class="p-8 space-y-8">
-    
-    {{-- Header Dashboard --}}
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center animate-fadeInUp">
-        <div>
-            <h1 class="dashboard-header-h1 transition-colors duration-300">Dashboard</h1>
-            <p class="mt-3 text-lg dashboard-header-p">Selamat datang, Admin! Pantau ringkasan data absensi dengan mudah.</p>
-        </div>
-    </header>
+<div class="max-w-7xl mx-auto space-y-6">
 
-    {{-- Kartu Ringkasan (Summary Cards) dengan Animasi --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        
-        {{-- Card 1: Total Siswa --}}
-        <div class="dashboard-card card-total-siswa animated-card" style="animation-delay: 0.1s;">
-            <p class="card-label">Total Siswa</p>
-            <p class="card-value">{{ $totalSiswa }}</p>
-            <i class="fas fa-user-group icon-placeholder"></i>
-        </div>
+    {{-- Top Cheerful Hero Banner --}}
+    <div class="hero-banner">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5 relative z-10">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-semibold mb-2.5">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Dashboard Absensi</h1>
+                <p class="text-sm text-sky-100 mt-1">
+                    Selamat datang, <span class="font-bold text-white">{{ Auth::user()->name ?? 'Admin' }}</span>! Pantau kehadiran siswa hari ini secara real-time.
+                </p>
+            </div>
 
-        {{-- Card 2: Kehadiran Hari Ini --}}
-        <div class="dashboard-card card-kehadiran animated-card" style="animation-delay: 0.2s;">
-            <p class="card-label">Kehadiran Hari Ini</p>
-            <p class="card-value">{{ $kehadiranHariIni }}</p>
-            <i class="fas fa-clipboard-check icon-placeholder"></i>
-        </div>
-
-        {{-- Card 3: Izin & Sakit Hari Ini --}}
-        <div class="dashboard-card card-izin-sakit animated-card" style="animation-delay: 0.3s;">
-            <p class="card-label">Izin & Sakit</p>
-            <p class="card-value">{{ $izinSakitHariIni }}</p>
-            <i class="fas fa-hospital-user icon-placeholder"></i>
-        </div>
-
-        {{-- Card 4: Tidak Hadir Hari Ini --}}
-        <div class="dashboard-card card-tidak-hadir animated-card" style="animation-delay: 0.4s;">
-            <p class="card-label">Tidak Hadir</p>
-            <p class="card-value">{{ $tidakHadirHariIni }}</p>
-            <i class="fas fa-user-slash icon-placeholder"></i>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('absensi-qr.scanner') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-sky-700 hover:bg-sky-50 text-sm font-bold shadow-sm transition">
+                    <i class="fa-solid fa-qrcode"></i> Scan QR Absensi
+                </a>
+                <a href="{{ route('rekap-absensi') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-semibold backdrop-blur-sm transition">
+                    <i class="fa-solid fa-file-lines"></i> Rekap Absensi
+                </a>
+            </div>
         </div>
     </div>
-    
-    {{-- Bagian Grafik, Notifikasi, dan Daftar Absensi --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
-        {{-- Card Grafik --}}
-        <div class="dashboard-card card-grafik animated-card" style="animation-delay: 0.5s;">
-            <h2 class="text-2xl font-bold notification-title mb-6">Grafik Kehadiran Mingguan</h2>
-            <div>
-                {{-- Elemen canvas untuk Chart.js --}}
+
+    {{-- 4 Cheerful KPI Cards --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div class="kpi-card kpi-blue">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Total Siswa</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $totalSiswa }}</p>
+                    <p class="text-xs text-sky-700/80 font-medium mt-1">Siswa terdaftar</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                    <i class="fas fa-user-group"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card kpi-green">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Hadir Hari Ini</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $kehadiranHariIni }}</p>
+                    <p class="text-xs text-emerald-700/80 font-medium mt-1">Sudah presensi masuk</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card kpi-amber">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Izin &amp; Sakit</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $izinSakitHariIni }}</p>
+                    <p class="text-xs text-amber-700/80 font-medium mt-1">Dengan keterangan</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-card kpi-rose">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-rose-700">Tidak Hadir</p>
+                    <p class="text-3xl font-extrabold text-slate-900 mt-2">{{ $tidakHadirHariIni }}</p>
+                    <p class="text-xs text-rose-700/80 font-medium mt-1">Belum presensi / alfa</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-xl shadow-sm shrink-0">
+                    <i class="fas fa-user-slash"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Chart + Notifications --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="panel-card lg:col-span-7 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Grafik Kehadiran Mingguan</h2>
+                        <p class="text-xs text-slate-500">Perbandingan hadir, izin/sakit, dan tidak hadir</p>
+                    </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold">7 Hari</span>
+            </div>
+            <div class="relative h-72 w-full">
                 <canvas id="weeklyAttendanceChart"></canvas>
             </div>
         </div>
 
-        {{-- Card Notifikasi --}}
-        <div class="dashboard-card card-notifikasi animated-card" style="animation-delay: 0.6s;">
-            <h2 class="text-2xl font-bold notification-title mb-6">Peringatan & Notifikasi</h2>
-            <div class="space-y-4 overflow-y-auto max-h-80 custom-scrollbar">
-                
-                {{-- Bagian ini akan menampilkan Pengumuman dari Database --}}
+        <div class="panel-card lg:col-span-5 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Peringatan &amp; Notifikasi</h2>
+                        <p class="text-xs text-slate-500">Pengumuman aktif sekolah</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-3 overflow-y-auto max-h-72 pr-1 custom-scrollbar">
                 @forelse($pengumuman as $item)
-                    <div class="flex items-start bg-blue-50 dark:bg-blue-900 p-4 rounded-lg border border-blue-200 dark:border-blue-700 notification-item">
-                        <i class="fas fa-bell text-xl text-blue-500 mt-1 mr-4"></i>
-                        <div>
-                            <p class="font-bold text-sm notification-title">{{ $item->judul }}</p>
-                            <p class="text-xs notification-content mt-1">{{ $item->isi }}</p>
+                    <div class="flex items-start gap-3 p-3.5 rounded-xl bg-sky-50/70 border border-sky-100 hover:bg-sky-50 transition">
+                        <div class="w-8 h-8 rounded-lg bg-sky-500 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fas fa-bullhorn text-xs"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm text-slate-800">{{ $item->judul }}</p>
+                            <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">{{ $item->isi }}</p>
                         </div>
                     </div>
                 @empty
-                    <div class="flex items-start bg-gray-50 dark:bg-gray-900 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                        <div>
-                            <p class="font-bold text-sm text-gray-800 dark:text-gray-200">Tidak ada pengumuman aktif.</p>
-                        </div>
+                    <div class="flex flex-col items-center justify-center text-center py-10 px-4 rounded-xl bg-slate-50 border border-dashed border-slate-200">
+                        <i class="fa-regular fa-bell-slash text-2xl text-slate-400 mb-2"></i>
+                        <p class="font-semibold text-sm text-slate-700">Tidak ada pengumuman aktif</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Pengumuman baru akan muncul di sini.</p>
                     </div>
                 @endforelse
-
             </div>
         </div>
     </div>
 
-    {{-- Bagian Daftar Absensi Hari Ini --}}
-    <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
-        <div class="dashboard-card card-absensi-list animated-card" style="animation-delay: 0.7s;">
-            <h2 class="text-2xl font-bold notification-title mb-6">Absensi Siswa Hari Ini</h2>
-            <div class="space-y-4 overflow-y-auto max-h-96 custom-scrollbar">
-                {{-- Daftar absensi siswa --}}
-                @forelse($siswaHariIni as $siswa)
-                    @php
-                        // Cek status absensi siswa untuk hari ini
-                        $absensi = $siswa->absensis->first();
-                        $status = $absensi ? $absensi->status : 'Alfa'; // Jika tidak ada data, statusnya Alfa
-                        
-                        // Menentukan warna badge berdasarkan status
-                        $badgeClass = '';
-                        $avatarBorderClass = '';
-                        switch ($status) {
-                            case 'Hadir':
-                                $badgeClass = 'badge-hadir';
-                                $avatarBorderClass = 'border-hadir';
-                                break;
-                            case 'Izin':
-                                $badgeClass = 'badge-izin';
-                                $avatarBorderClass = 'border-izin';
-                                break;
-                            case 'Sakit':
-                                $badgeClass = 'badge-sakit';
-                                $avatarBorderClass = 'border-sakit';
-                                break;
-                            case 'Alfa':
-                            default:
-                                $badgeClass = 'badge-alfa';
-                                $avatarBorderClass = 'border-alfa';
-                                break;
-                        }
-                    @endphp
-
-                    <div class="absensi-list-item flex items-center p-4 rounded-lg shadow-sm">
-                        {{-- Perbaikan: Mengakses nama siswa dengan 'nama_siswa' --}}
-                        <img src="{{ $siswa->avatar_url ?? 'https://ui-avatars.com/api/?name=' . urlencode($siswa->nama_siswa) . '&background=random&size=40' }}" alt="{{ $siswa->nama_siswa }}" class="avatar-absensi mr-4 {{ $avatarBorderClass }}">
-                        
-                        <div class="flex-grow">
-                            {{-- Perbaikan: Mengakses nama siswa dengan 'nama_siswa' --}}
-                            <p class="nama-siswa-hadir">{{ $siswa->nama_siswa }}</p>
-                            <p class="kelas-siswa-hadir">
-                                {{-- Mengakses nama kelas melalui relasi. Sesuaikan 'kelas' dengan nama relasi di model Siswa. --}}
-                                Kelas {{ $siswa->kelas->nama_kelas ?? 'N/A' }} 
-                            </p>
-                        </div>
-                        
-                        <span class="ml-auto badge-status {{ $badgeClass }}">
-                            {{ $status }}
-                        </span>
-                    </div>
-                @empty
-                    <div class="p-4 text-center text-gray-500 dark:text-gray-400">
-                        <i class="fas fa-info-circle mr-2"></i> Belum ada data absensi yang tercatat untuk hari ini.
-                    </div>
-                @endforelse
+    {{-- Daftar Absensi Hari Ini --}}
+    <div class="panel-card">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Absensi Siswa Hari Ini</h2>
+                    <p class="text-xs text-slate-500">Status kehadiran siswa yang tercatat hari ini</p>
+                </div>
             </div>
+            <a href="{{ route('kehadiran') }}" class="text-xs font-bold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1">
+                Lihat semua kehadiran <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </a>
+        </div>
+
+        <div class="space-y-2.5 overflow-y-auto max-h-96 pr-1 custom-scrollbar">
+            @forelse($siswaHariIni as $siswa)
+                @php
+                    $absensi = $siswa->absensis->first();
+                    $status = $absensi ? $absensi->status : 'Alfa';
+
+                    switch ($status) {
+                        case 'Hadir':
+                            $badgeClasses = 'bg-emerald-500 text-white';
+                            $ringColor = 'ring-emerald-300';
+                            break;
+                        case 'Izin':
+                            $badgeClasses = 'bg-orange-500 text-white';
+                            $ringColor = 'ring-orange-300';
+                            break;
+                        case 'Sakit':
+                            $badgeClasses = 'bg-amber-500 text-white';
+                            $ringColor = 'ring-amber-300';
+                            break;
+                        case 'Alfa':
+                        default:
+                            $badgeClasses = 'bg-rose-500 text-white';
+                            $ringColor = 'ring-rose-300';
+                            break;
+                    }
+                @endphp
+
+                <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/70 hover:bg-sky-50/50 hover:border-sky-200 transition">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <img
+                            src="{{ $siswa->avatar_url ?? 'https://ui-avatars.com/api/?name=' . urlencode($siswa->nama_siswa) . '&background=e0f2fe&color=0369a1&size=40' }}"
+                            alt="{{ $siswa->nama_siswa }}"
+                            class="w-10 h-10 rounded-full object-cover ring-2 {{ $ringColor }} shrink-0"
+                        >
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm text-slate-900 truncate">{{ $siswa->nama_siswa }}</p>
+                            <p class="text-xs text-slate-500 truncate">Kelas {{ $siswa->kelas->nama_kelas ?? 'N/A' }}</p>
+                        </div>
+                    </div>
+
+                    <span class="px-3.5 py-1 rounded-full text-xs font-bold shadow-sm {{ $badgeClasses }} shrink-0">
+                        {{ $status }}
+                    </span>
+                </div>
+            @empty
+                <div class="py-10 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <i class="fas fa-info-circle mr-1.5"></i> Belum ada data absensi yang tercatat untuk hari ini.
+                </div>
+            @endforelse
         </div>
     </div>
 </div>
 
-{{-- Skrip untuk Grafik Chart.js --}}
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        const animatedElements = document.querySelectorAll('.animated-card');
-        animatedElements.forEach((el, index) => {
-            el.style.animationDelay = `${0.1 * (index + 1)}s`;
-            el.style.animationPlayState = 'running';
-        });
-
-        // Ambil data dinamis dari PHP ke JavaScript
         const labels = @json($labels);
         const hadirData = @json($hadirData);
         const izinSakitData = @json($izinSakitData);
         const tidakHadirData = @json($tidakHadirData);
 
-        // Skrip untuk inisialisasi Chart.js
         const ctx = document.getElementById('weeklyAttendanceChart');
         if (ctx) {
-            const weeklyAttendanceChart = new Chart(ctx, {
+            new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: labels, // Menggunakan data dinamis
+                    labels: labels,
                     datasets: [
                         {
                             label: 'Hadir',
-                            data: hadirData, // Menggunakan data dinamis
-                            backgroundColor: '#4299e1', // Biru
-                            borderRadius: 6,
+                            data: hadirData,
+                            backgroundColor: '#10b981',
+                            borderRadius: 8,
                         },
                         {
                             label: 'Izin & Sakit',
-                            data: izinSakitData, // Menggunakan data dinamis
-                            backgroundColor: '#ecc94b', // Kuning
-                            borderRadius: 6,
+                            data: izinSakitData,
+                            backgroundColor: '#f59e0b',
+                            borderRadius: 8,
                         },
                         {
                             label: 'Tidak Hadir',
-                            data: tidakHadirData, // Menggunakan data dinamis
-                            backgroundColor: '#f56565', // Merah
-                            borderRadius: 6,
+                            data: tidakHadirData,
+                            backgroundColor: '#f43f5e',
+                            borderRadius: 8,
                         }
                     ]
                 },
@@ -484,28 +320,22 @@
                             grid: { display: false }
                         },
                         y: {
-                            beginAtZero: true
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
                         }
                     },
                     plugins: {
-                        legend: { 
+                        legend: {
                             position: 'bottom',
                             labels: {
-                                font: {
-                                    family: 'Inter'
-                                }
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                font: { family: 'Plus Jakarta Sans', size: 12 }
                             }
                         },
-                        tooltip: { 
+                        tooltip: {
                             mode: 'index',
-                            intersect: false,
-                            bodyFont: {
-                                family: 'Inter'
-                            },
-                            titleFont: {
-                                family: 'Inter',
-                                weight: 'bold'
-                            }
+                            intersect: false
                         }
                     }
                 }

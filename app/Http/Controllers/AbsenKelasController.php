@@ -53,9 +53,16 @@ class AbsenKelasController extends Controller
 
         try {
             foreach ($request->absensi as $siswaId => $data) {
-                $attachmentPath = null;
-                
+                $existing = Absensi::where('siswa_id', $siswaId)
+                    ->whereDate('tanggal', $tanggal)
+                    ->first();
+
+                $attachmentPath = $existing ? $existing->attachment : null;
+
                 if ($request->hasFile("absensi.$siswaId.attachment")) {
+                    if ($attachmentPath) {
+                        Storage::disk('public')->delete($attachmentPath);
+                    }
                     $file = $request->file("absensi.$siswaId.attachment");
                     $attachmentPath = $file->store('attachments', 'public');
                 }
@@ -77,7 +84,7 @@ class AbsenKelasController extends Controller
             return redirect()->back()->with('error', 'Gagal menyimpan absensi: ' . $e->getMessage());
         }
 
-        return redirect()->route('absen-kelas.index')->with('success', 'Absensi berhasil disimpan.');
+        return redirect()->route('absen-kelas.index', ['kelas_id' => $request->kelas_id])->with('success', 'Absensi berhasil disimpan.');
     }
 
     public function deleteAttachment(Absensi $absensi)

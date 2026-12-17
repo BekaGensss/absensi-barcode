@@ -18,11 +18,32 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
+    public const AVAILABLE_MENUS = [
+        'dashboard' => 'Dashboard',
+        'absensi_qr' => 'Absen QR',
+        'kehadiran' => 'Kehadiran Harian',
+        'rekap_absensi' => 'Rekap Absensi',
+        'siswa' => 'Master Siswa',
+        'wali_kelas' => 'Master Wali Kelas',
+        'kelas' => 'Master Kelas',
+        'tahun_ajaran' => 'Master Tahun Ajaran',
+        'absen_kelas' => 'Absen Kelas Manual',
+        'pengumuman' => 'Pengumuman',
+    ];
+
+    public const DEFAULT_NON_ADMIN_MENUS = [
+        'dashboard',
+        'absensi_qr',
+        'kehadiran',
+        'rekap_absensi',
+    ];
+
     protected $fillable = [
         'name',
         'email',
         'password',
         'role',
+        'menu_permissions',
         'telegram_chat_id', // Baris yang ditambahkan
     ];
 
@@ -44,6 +65,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'menu_permissions' => 'array',
     ];
 
     /**
@@ -53,5 +75,41 @@ class User extends Authenticatable
     public function waliKelas()
     {
         return $this->hasMany(Kelas::class, 'wali_kelas_id');
+    }
+
+    /**
+     * Relasi many-to-many untuk kelas yang diajar sebagai Guru Pengajar.
+     */
+    public function kelasDiajar()
+    {
+        return $this->belongsToMany(Kelas::class, 'kelas_guru', 'user_id', 'kelas_id')->withTimestamps();
+    }
+
+    /**
+     * Mengembalikan daftar key menu yang aktif untuk user ini.
+     */
+    public function getEffectiveMenuPermissions(): array
+    {
+        if ($this->role === 'admin') {
+            return array_keys(self::AVAILABLE_MENUS);
+        }
+
+        if (is_array($this->menu_permissions)) {
+            return $this->menu_permissions;
+        }
+
+        return self::DEFAULT_NON_ADMIN_MENUS;
+    }
+
+    /**
+     * Memeriksa apakah user memiliki akses ke menu tertentu.
+     */
+    public function hasMenuAccess(string $menuKey): bool
+    {
+        if ($this->role === 'admin') {
+            return true;
+        }
+
+        return in_array($menuKey, $this->getEffectiveMenuPermissions(), true);
     }
 }

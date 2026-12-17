@@ -17,18 +17,24 @@ class SiswaController extends Controller
      */
     public function index(Request $request)
     {
-        // Memulai query builder untuk model Siswa
         $query = Siswa::with('kelas');
 
-        // Menambahkan logika pencarian berdasarkan nama_siswa jika ada request 'search'
-        if ($request->has('search')) {
-            $query->where('nama_siswa', 'like', '%' . $request->search . '%');
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_siswa', 'like', '%' . $search . '%')
+                  ->orWhere('nisn', 'like', '%' . $search . '%');
+            });
         }
 
-        // Mengambil data siswa dengan atau tanpa filter pencarian
-        $siswa = $query->get();
+        if ($request->filled('kelas_id')) {
+            $query->where('kelas_id', $request->kelas_id);
+        }
 
-        return view('siswa.index', compact('siswa'));
+        $siswa = $query->orderBy('nama_siswa')->get();
+        $kelas = Kelas::all();
+
+        return view('siswa.index', compact('siswa', 'kelas'));
     }
 
     /**

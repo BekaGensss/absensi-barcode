@@ -19,7 +19,9 @@ class Absensi extends Model
         'kelas_id',
         'tanggal',
         'waktu_absen',
+        'waktu_pulang',
         'status',
+        'keterangan',
         'attachment', // Kolom baru untuk lampiran
     ];
 

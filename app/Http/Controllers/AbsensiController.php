@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Absensi;
 use App\Models\Siswa;
 use App\Models\Pengumuman;
+use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage; // Digunakan untuk mengelola file
 use Carbon\Carbon;
@@ -43,7 +44,10 @@ class AbsensiController extends Controller
             ], 404);
         }
 
-        // Cek apakah siswa sudah absen dengan status 'Hadir' hari ini
+        $now = Carbon::now();
+        $jamMasuk = Setting::where('key', 'jam_masuk')->value('value') ?: '07:00';
+
+        // Cek apakah siswa sudah absen dengan status 'Hadir' hari ini (cukup 1x scan per hari)
         $sudahAbsen = Absensi::where('siswa_id', $siswa->id)
                              ->whereDate('tanggal', Carbon::today())
                              ->where('status', 'Hadir')
@@ -51,23 +55,33 @@ class AbsensiController extends Controller
 
         if ($sudahAbsen) {
             return response()->json([
-                'success' => false, 
+                'success' => false,
                 'message' => 'Siswa sudah absen hari ini.'
             ], 409);
         }
 
-        // Simpan data absensi baru
+        $batasMasuk = Carbon::today()->setTimeFromTimeString($jamMasuk);
+        if ($now->gt($batasMasuk)) {
+            $menitTelat = $batasMasuk->diffInMinutes($now);
+            $keterangan = "Terlambat {$menitTelat} menit";
+            $pesan = "Absensi berhasil dicatat ({$keterangan}).";
+        } else {
+            $keterangan = 'Tepat Waktu';
+            $pesan = 'Absensi berhasil dicatat! (Tepat Waktu)';
+        }
+
         Absensi::create([
             'siswa_id' => $siswa->id,
             'kelas_id' => $siswa->kelas_id,
-            'tanggal' => Carbon::now()->toDateString(),
-            'waktu_absen' => Carbon::now(),
+            'tanggal' => $now->toDateString(),
+            'waktu_absen' => $now,
             'status' => 'Hadir',
+            'keterangan' => $keterangan,
         ]);
 
         return response()->json([
-            'success' => true, 
-            'message' => 'Absensi berhasil dicatat!', 
+            'success' => true,
+            'message' => $pesan,
             'siswa' => $siswa
         ], 200);
     }
@@ -80,7 +94,11 @@ class AbsensiController extends Controller
      */
     public function mandiri($nisn)
     {
-        $siswa = Siswa::where('nisn', $nisn)->firstOrFail();
+        $siswa = Siswa::where('nisn', $nisn)->first();
+        if (!$siswa) {
+            return redirect()->route('welcome')
+                ->with('student_error', "Siswa dengan NISN \"{$nisn}\" tidak ditemukan. Silakan cari menggunakan NISN atau nama siswa.");
+        }
         
         // Memeriksa apakah siswa sudah absen hari ini, dengan status 'Hadir'
         $sudahAbsen = Absensi::where('siswa_id', $siswa->id)
@@ -101,6 +119,9 @@ class AbsensiController extends Controller
     public function absenMandiri(Request $request, $nisn)
     {
         $siswa = Siswa::where('nisn', $nisn)->firstOrFail();
+        $now = Carbon::now();
+        $jamMasuk = Setting::where('key', 'jam_masuk')->value('value') ?: '07:00';
+
         $sudahAbsen = Absensi::where('siswa_id', $siswa->id)
                              ->whereDate('tanggal', Carbon::today())
                              ->whereIn('status', ['Hadir', 'Izin', 'Sakit'])
@@ -111,16 +132,22 @@ class AbsensiController extends Controller
                              ->with('error', 'Anda sudah melakukan absensi hari ini.');
         }
 
+        $batasMasuk = Carbon::today()->setTimeFromTimeString($jamMasuk);
+        $keterangan = $now->gt($batasMasuk)
+            ? 'Terlambat ' . $batasMasuk->diffInMinutes($now) . ' menit'
+            : 'Tepat Waktu';
+
         Absensi::create([
             'siswa_id' => $siswa->id,
             'kelas_id' => $siswa->kelas_id,
-            'tanggal' => Carbon::now()->toDateString(),
-            'waktu_absen' => Carbon::now(),
+            'tanggal' => $now->toDateString(),
+            'waktu_absen' => $now,
             'status' => 'Hadir',
+            'keterangan' => $keterangan,
         ]);
 
         return redirect()->route('absensi.siswa.dashboard', $siswa->nisn)
-                         ->with('success', 'Absensi berhasil dicatat!');
+                         ->with('success', "Absensi berhasil dicatat! ({$keterangan})");
     }
     
     /**
@@ -173,9 +200,42 @@ class AbsensiController extends Controller
      */
     public function siswaDashboard($nisn)
     {
-        $siswa = Siswa::where('nisn', $nisn)->firstOrFail();
+        $siswa = Siswa::where('nisn', $nisn)->first();
+        if (!$siswa) {
+            return redirect()->route('welcome')
+                ->with('student_error', "Siswa dengan NISN \"{$nisn}\" tidak ditemukan. Silakan cari menggunakan NISN atau nama siswa.");
+        }
         $pengumuman = Pengumuman::where('is_active', true)->get();
 
         return view('siswa.dashboard', compact('siswa', 'pengumuman'));
+    }
+
+    /**
+     * Mencari data siswa berdasarkan NISN atau nama untuk Portal Cepat di halaman welcome.
+     */
+    public function cariSiswa(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        if ($q === '') {
+            return response()->json([]);
+        }
+
+        $results = Siswa::with('kelas:id,nama_kelas')
+            ->where(function ($query) use ($q) {
+                $query->where('nisn', 'like', "%{$q}%")
+                      ->orWhere('nama_siswa', 'like', "%{$q}%");
+            })
+            ->orderBy('nama_siswa')
+            ->limit(6)
+            ->get(['id', 'nama_siswa', 'nisn', 'kelas_id'])
+            ->map(function ($s) {
+                return [
+                    'nama' => $s->nama_siswa,
+                    'nisn' => $s->nisn,
+                    'kelas' => $s->kelas ? $s->kelas->nama_kelas : '-',
+                ];
+            });
+
+        return response()->json($results);
     }
 }

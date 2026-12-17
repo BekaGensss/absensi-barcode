@@ -26,9 +26,17 @@ class PengaturanController extends Controller
     {
         $request->validate([
             'nama_sekolah' => 'required|string|max:255',
+            'alamat_sekolah' => 'nullable|string|max:500',
+            'jam_masuk' => 'nullable|string|max:10',
+            'jam_pulang' => 'nullable|string|max:10',
         ]);
-        
-        Setting::updateOrCreate(['key' => 'nama_sekolah'], ['value' => $request->nama_sekolah]);
+
+        foreach (['nama_sekolah', 'alamat_sekolah', 'jam_masuk', 'jam_pulang'] as $key) {
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $request->input($key, '') ?? '']
+            );
+        }
 
         return redirect()->route('pengaturan-umum')->with('success', 'Pengaturan umum berhasil diperbarui.');
     }

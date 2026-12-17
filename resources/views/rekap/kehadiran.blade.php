@@ -3,215 +3,495 @@
 @section('title', 'Rekap Kehadiran Harian')
 
 @section('content')
-    <style>
-        /* Gaya kustom untuk Flatpickr */
-        .flatpickr-calendar {
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-            border-radius: 0.75rem;
-            border: 1px solid #e5e7eb;
-            font-family: 'Inter', sans-serif;
-            color: #1f2937;
-        }
+<style>
+    .rekap-hero {
+        background: linear-gradient(125deg, #0ea5e9 0%, #2563eb 55%, #06b6d4 100%);
+        border-radius: 22px;
+        padding: 24px 28px;
+        color: #ffffff;
+        box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
+        position: relative;
+        overflow: hidden;
+    }
 
-        .flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange, .flatpickr-day.selected.inRange, .flatpickr-day.startRange.inRange, .flatpickr-day.endRange.inRange, .flatpickr-day:hover, .flatpickr-day.selected:focus, .flatpickr-day.startRange:focus, .flatpickr-day.endRange:focus, .flatpickr-day.selected.inRange:focus, .flatpickr-day.startRange.inRange:focus, .flatpickr-day.endRange.inRange:focus {
-            background: #2dd4bf; /* bg-teal-400 */
-            border-color: #2dd4bf;
-            color: #fff;
-            box-shadow: 0 4px 10px rgba(45, 212, 191, 0.2);
-        }
-        
-        /* Loading spinner kustom */
-        .loading-spinner {
-            width: 1.25rem;
-            height: 1.25rem;
-            border: 3px solid rgba(255, 255, 255, 0.7);
-            border-bottom-color: #fff;
-            border-radius: 50%;
-            display: inline-block;
-            box-sizing: border-box;
-            animation: rotation 1s linear infinite;
-        }
+    .rekap-hero::after {
+        content: '';
+        position: absolute;
+        top: -45%;
+        right: -6%;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+        pointer-events: none;
+    }
 
-        @keyframes rotation {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
+    .panel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 22px 24px;
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
 
-        /* Animasi Kustom */
-        @keyframes slide-in-up {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .animate-slide-in-up {
-            animation: slide-in-up 0.7s ease-out forwards;
-        }
+    /* Flatpickr Tema Cerah */
+    .flatpickr-calendar {
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #0f172a;
+    }
 
-        @keyframes bounce-subtle {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-5px);
-            }
-        }
-        .animate-bounce-subtle {
-            animation: bounce-subtle 1s infinite;
-        }
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange,
+    .flatpickr-day:hover {
+        background: #0ea5e9 !important;
+        border-color: #0ea5e9 !important;
+        color: #ffffff !important;
+    }
 
-    </style>
+    .loading-spinner {
+        width: 1rem;
+        height: 1rem;
+        border: 2.5px solid rgba(255, 255, 255, 0.45);
+        border-top-color: #ffffff;
+        border-radius: 50%;
+        display: inline-block;
+        animation: rotation 0.8s linear infinite;
+    }
 
-    <div class="p-4 sm:p-8">
-        <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-10 border-t-8 border-teal-500 animate-slide-in-up">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-8 text-center animate-slide-in-up" style="animation-delay: 0.2s; font-family: 'Inter', sans-serif;">
-                Rekapitulasi Kehadiran Harian
-            </h1>
+    .loading-spinner.hidden {
+        display: none;
+    }
 
-            <form action="{{ route('kehadiran') }}" method="GET" class="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4 items-end animate-slide-in-up" style="animation-delay: 0.4s;">
-                <div class="w-full relative">
-                    <label for="kelas_id" class="block text-sm font-medium text-gray-700">Pilih Kelas</label>
-                    <div class="relative mt-1">
-                        <select name="kelas_id" id="kelas_id" class="block w-full rounded-lg border border-gray-300 shadow-sm pl-10 pr-4 py-2 text-gray-900 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300 hover:border-gray-400">
-                            <option value="">-- Semua Kelas --</option>
-                            @foreach($kelas as $k)
-                                <option value="{{ $k->id }}" {{ ($kelas_id ?? '') == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
-                            @endforeach
-                        </select>
-                        <i class="fas fa-chalkboard-teacher absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition duration-300"></i>
-                    </div>
+    @keyframes rotation {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+<div class="max-w-7xl mx-auto space-y-6">
+
+    {{-- Top Cheerful Hero --}}
+    <div class="rekap-hero">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-calendar-check"></i>
                 </div>
-                <div class="w-full relative">
-                    <label for="tanggal" class="block text-sm font-medium text-gray-700">Pilih Tanggal</label>
-                    <div class="relative mt-1">
-                        <input type="text" name="tanggal" id="tanggal" value="{{ $tanggal ?? '' }}" placeholder="Pilih Tanggal" class="flatpickr block w-full rounded-lg border border-gray-300 shadow-sm pl-10 pr-4 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300 hover:border-gray-400 cursor-pointer">
-                        <i class="fas fa-calendar-alt absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition duration-300"></i>
-                    </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Rekapitulasi Kehadiran Harian</h1>
+                    <p class="text-sm text-sky-100 mt-0.5">Filter kehadiran siswa berdasarkan kelas dan tanggal, lalu ekspor ke Excel.</p>
                 </div>
-                <div class="w-full flex items-end">
-                    <button type="submit" id="filter-button" class="w-full bg-teal-500 text-white px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 hover:bg-teal-600 hover:shadow-lg flex items-center justify-center space-x-2">
-                        <span class="loading-spinner hidden"></span>
-                        <span id="button-text"><i class="fas fa-filter mr-2"></i> Filter Data</span>
-                    </button>
-                </div>
-                <div class="w-full flex items-end">
-                    <button type="button" onclick="document.getElementById('export-excel-form').submit();" class="w-full bg-green-500 text-white px-6 py-2.5 rounded-full font-semibold transition-all duration-300 hover:bg-green-600 hover:shadow-lg flex items-center justify-center space-x-2 text-sm">
-                        <i class="fas fa-file-excel mr-2"></i>
-                        <span>Ekspor Excel</span>
-                    </button>
-                </div>
-            </form>
+            </div>
 
-            @if($absensi->isEmpty() && ($kelas_id ?? null) && ($tanggal ?? null))
-                <div class="p-8 mb-4 text-center bg-yellow-50 rounded-xl border border-yellow-200 shadow-md animate-slide-in-up" style="animation-delay: 0.6s;">
-                    <i class="fas fa-exclamation-triangle text-4xl text-yellow-500 mb-4 animate-bounce-subtle"></i>
-                    <p class="text-xl font-semibold text-yellow-800">Ups! Tidak ada data absensi.</p>
-                    <p class="text-gray-600 mt-2">Belum ada absensi yang tercatat untuk kelas dan tanggal yang Anda pilih. Silakan periksa kembali filter Anda.</p>
-                </div>
-            @elseif(!($kelas_id ?? null) && !($tanggal ?? null))
-                <div class="p-8 mb-4 text-center bg-teal-50 rounded-xl border border-teal-200 shadow-md animate-slide-in-up" style="animation-delay: 0.6s;">
-                    <i class="fas fa-filter text-4xl text-teal-500 mb-4 animate-bounce-subtle"></i>
-                    <p class="text-xl font-semibold text-teal-800">Mulai Rekap Absensi</p>
-                    <p class="text-gray-600 mt-2">Silakan pilih kelas dan tanggal di atas untuk menampilkan data kehadiran.</p>
-                </div>
-            @else
-                <div class="overflow-x-auto rounded-xl shadow-lg border border-gray-200 animate-slide-in-up" style="animation-delay: 0.6s;">
-                    <table class="min-w-full bg-white table-auto rounded-xl overflow-hidden border-collapse">
-                        <thead class="bg-gray-100 border-b border-gray-200 sticky top-0 z-10">
-                            <tr class="text-gray-600 uppercase text-sm leading-normal">
-                                <th class="py-4 px-3 sm:px-6 text-left font-bold">No</th>
-                                <th class="py-4 px-3 sm:px-6 text-left font-bold">Nama Siswa</th>
-                                <th class="py-4 px-3 sm:px-6 text-left font-bold">NISN</th>
-                                <th class="py-4 px-3 sm:px-6 text-left font-bold">Status</th>
-                                <th class="py-4 px-3 sm:px-6 text-left font-bold">Waktu Absen</th>
-                            </tr>
-                        </thead>
-                        <tbody class="text-gray-800 text-sm sm:text-base font-light">
-                            @foreach($absensi as $item)
-                                <tr class="border-b border-gray-100 hover:bg-teal-50 transition duration-200 transform hover:scale-[1.01] hover:shadow-md">
-                                    <td class="py-3 px-3 sm:px-6 text-left whitespace-nowrap">{{ $loop->iteration }}</td>
-                                    <td class="py-3 px-3 sm:px-6 text-left">{{ $item->siswa->nama_siswa ?? '-' }}</td>
-                                    <td class="py-3 px-3 sm:px-6 text-left">{{ $item->siswa->nisn ?? '-' }}</td>
-                                    <td class="py-3 px-3 sm:px-6 text-left">
-                                        @php
-                                            $statusClass = [
-                                                'Hadir' => 'bg-green-100 text-green-700',
-                                                'Sakit' => 'bg-yellow-100 text-yellow-700',
-                                                'Izin' => 'bg-sky-100 text-sky-700',
-                                                'Alfa' => 'bg-red-100 text-red-700',
-                                            ][$item->status] ?? 'bg-gray-100 text-gray-700';
-                                        @endphp
-                                        <span class="py-1 px-3 rounded-full text-sm font-semibold {{ $statusClass }} transition-colors duration-200">
-                                            {{ $item->status }}
-                                        </span>
-                                    </td>
-                                    <td class="py-3 px-3 sm:px-6 text-left">{{ \Carbon\Carbon::parse($item->waktu_absen)->format('H:i') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 text-xs font-bold self-start sm:self-auto">
+                <i class="fa-solid fa-list-check"></i>
+                <span>{{ $absensi->count() }} Data Tercatat</span>
+            </div>
         </div>
     </div>
 
-    <form id="export-excel-form" action="{{ route('absensi.export.excel') }}" method="GET" class="hidden">
-        <input type="hidden" name="kelas_id" value="{{ $kelas_id ?? '' }}">
-        <input type="hidden" name="tanggal" value="{{ $tanggal ?? '' }}">
-    </form>
+    {{-- Alert Error --}}
+    @if(session('error'))
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-3">
+            <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg shrink-0"></i>
+            <span class="text-sm font-semibold">{{ session('error') }}</span>
+        </div>
+    @endif
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {{-- Filter & Export Card --}}
+    <div class="panel-card">
+        <form id="filter-form" action="{{ route('kehadiran') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-4">
+                <label for="kelas_id" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilih Kelas</label>
+                <div class="relative">
+                    <select name="kelas_id" id="kelas_id" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm font-medium text-slate-800 cursor-pointer focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition">
+                        <option value="">-- Semua Kelas --</option>
+                        @foreach($kelas as $k)
+                            <option value="{{ $k->id }}" {{ ($kelas_id ?? '') == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
+                        @endforeach
+                    </select>
+                    <i class="fas fa-chalkboard-teacher absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none"></i>
+                </div>
+            </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Inisialisasi Flatpickr
-            flatpickr("#tanggal", {
-                dateFormat: "Y-m-d",
-                defaultDate: "{{ $tanggal ?? '' }}",
-                altInput: true,
-                altFormat: "d/m/Y",
-                locale: "id",
-                disableMobile: "true",
-                onReady: function(selectedDates, dateStr, instance) {
-                    instance.calendarContainer.classList.add('bg-white', 'p-4', 'rounded-xl', 'shadow-xl');
-                }
-            });
+            <div class="md:col-span-3">
+                <label for="tanggal" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilih Tanggal</label>
+                <div class="relative">
+                    <input type="text" name="tanggal" id="tanggal" value="{{ $tanggal ?? '' }}" placeholder="Pilih Tanggal" class="flatpickr w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm font-medium text-slate-800 cursor-pointer focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition">
+                    <i class="fas fa-calendar-alt absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none"></i>
+                </div>
+            </div>
 
-            const form = document.querySelector('form');
-            const filterButton = document.getElementById('filter-button');
-            const buttonText = document.getElementById('button-text');
-            const loadingSpinner = filterButton.querySelector('.loading-spinner');
+            <div class="md:col-span-2">
+                <button type="submit" id="filter-button" class="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <span class="loading-spinner hidden"></span>
+                    <span id="button-text"><i class="fas fa-filter mr-1.5"></i>Filter</span>
+                </button>
+            </div>
 
-            // Tangani submit formulir
+            <div class="md:col-span-3 relative">
+                <button type="button" id="export-menu-btn" class="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fas fa-file-export"></i>
+                    <span>Ekspor Data</span>
+                    <i class="fas fa-chevron-down text-xs ml-1"></i>
+                </button>
+                <div id="export-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-30">
+                    <button type="button" onclick="submitExport('xlsx_rapi')" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 transition flex items-start gap-3">
+                        <i class="fas fa-file-excel text-emerald-600 mt-0.5"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">Excel XLSX (Sudah Dirapihkan)</p>
+                            <p class="text-[11px] text-slate-500">Tabel berwarna, border &amp; lebar otomatis</p>
+                        </div>
+                    </button>
+                    <button type="button" onclick="submitExport('xlsx_mentah')" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 transition flex items-start gap-3">
+                        <i class="fas fa-table text-sky-600 mt-0.5"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">Excel XLSX (Mentah)</p>
+                            <p class="text-[11px] text-slate-500">Data polos tanpa format tambahan</p>
+                        </div>
+                    </button>
+                    <button type="button" onclick="submitExport('csv')" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 transition flex items-start gap-3">
+                        <i class="fas fa-file-csv text-amber-600 mt-0.5"></i>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">File CSV (Mentah)</p>
+                            <p class="text-[11px] text-slate-500">Ringan untuk olah data / impor</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {{-- Hasil Kehadiran --}}
+    @if($absensi->isEmpty() && ($kelas_id ?? null) && ($tanggal ?? null))
+        <div class="panel-card text-center py-12">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Belum Ada Data Absensi</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Belum ada absensi yang tercatat untuk kelas dan tanggal yang dipilih. Silakan ubah filter di atas.</p>
+        </div>
+    @elseif(!($kelas_id ?? null) && !($tanggal ?? null))
+        <div class="panel-card text-center py-12">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fas fa-filter"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Mulai Rekap Kehadiran</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Pilih kelas dan tanggal pada panel filter di atas untuk menampilkan daftar kehadiran siswa.</p>
+        </div>
+    @elseif($absensi->isEmpty())
+        <div class="panel-card text-center py-12">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fas fa-calendar-xmark"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Tidak Ada Kehadiran Tercatat</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Belum ada siswa yang melakukan absensi pada tanggal tersebut. Coba pilih tanggal atau kelas lain.</p>
+        </div>
+    @else
+        {{-- Mini Summary Strip --}}
+        @php
+            $countHadir = $absensi->where('status', 'Hadir')->count();
+            $countIzin = $absensi->where('status', 'Izin')->count();
+            $countSakit = $absensi->where('status', 'Sakit')->count();
+            $countAlfa = $absensi->where('status', 'Alfa')->count();
+        @endphp
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-emerald-700">Hadir</span>
+                <span class="text-xl font-extrabold text-emerald-800">{{ $countHadir }}</span>
+            </div>
+            <div class="rounded-2xl bg-sky-50 border border-sky-200 px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-sky-700">Izin</span>
+                <span class="text-xl font-extrabold text-sky-800">{{ $countIzin }}</span>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-amber-700">Sakit</span>
+                <span class="text-xl font-extrabold text-amber-800">{{ $countSakit }}</span>
+            </div>
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-rose-700">Alfa</span>
+                <span class="text-xl font-extrabold text-rose-800">{{ $countAlfa }}</span>
+            </div>
+        </div>
+
+        {{-- Card Search & Filter Status --}}
+        <div class="panel-card">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 text-sm"></i>
+                    <input
+                        type="text"
+                        id="table-search-input"
+                        placeholder="Cari nama siswa atau NISN..."
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400 transition"
+                    >
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-600 text-white transition" data-status="all">Semua</button>
+                    <button type="button" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 transition" data-status="Hadir">Hadir</button>
+                    <button type="button" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-sky-50 hover:text-sky-700 transition" data-status="Izin">Izin</button>
+                    <button type="button" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition" data-status="Sakit">Sakit</button>
+                    <button type="button" class="status-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition" data-status="Alfa">Alfa</button>
+
+                    <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+                        <label for="per-page-select" class="text-xs font-semibold text-slate-500">Tampilkan:</label>
+                        <select id="per-page-select" class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-pointer">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="all">Semua</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Tabel Kehadiran Modern dengan Scroll Internal & Pagination --}}
+        <div class="panel-card p-0 overflow-hidden">
+            <div class="overflow-x-auto max-h-[460px] overflow-y-auto custom-scrollbar">
+                <table class="min-w-full border-collapse">
+                    <thead class="sticky top-0 z-10 shadow-sm">
+                        <tr class="bg-sky-50 border-b border-sky-100 text-sky-900 uppercase text-xs tracking-wider">
+                            <th class="py-3.5 px-5 text-left font-bold">No</th>
+                            <th class="py-3.5 px-5 text-left font-bold">Nama Siswa</th>
+                            <th class="py-3.5 px-5 text-left font-bold">NISN</th>
+                            <th class="py-3.5 px-5 text-left font-bold">Status</th>
+                            <th class="py-3.5 px-5 text-left font-bold">Waktu Absen</th>
+                        </tr>
+                    </thead>
+                    <tbody id="kehadiran-table-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                        @foreach($absensi as $item)
+                            @php
+                                $statusClass = [
+                                    'Hadir' => 'bg-emerald-500 text-white',
+                                    'Sakit' => 'bg-amber-500 text-white',
+                                    'Izin' => 'bg-sky-500 text-white',
+                                    'Alfa' => 'bg-rose-500 text-white',
+                                ][$item->status] ?? 'bg-slate-500 text-white';
+                                $nama = $item->siswa->nama_siswa ?? '-';
+                                $nisn = $item->siswa->nisn ?? '-';
+                            @endphp
+                            <tr class="kehadiran-row hover:bg-sky-50/50 transition" data-search="{{ strtolower($nama . ' ' . $nisn) }}" data-status="{{ $item->status }}">
+                                <td class="py-3.5 px-5 font-semibold text-slate-500 whitespace-nowrap">{{ $loop->iteration }}</td>
+                                <td class="py-3.5 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                            {{ strtoupper(substr($nama, 0, 1)) }}
+                                        </div>
+                                        <span class="font-bold text-slate-900">{{ $nama }}</span>
+                                    </div>
+                                </td>
+                                <td class="py-3.5 px-5">
+                                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-mono text-xs font-semibold">
+                                        {{ $nisn }}
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-5">
+                                    <span class="inline-block py-1 px-3 rounded-full text-xs font-bold shadow-sm {{ $statusClass }}">
+                                        {{ $item->status }}
+                                    </span>
+                                    @if($item->keterangan)
+                                        <span class="block text-[11px] font-semibold mt-1 {{ str_contains($item->keterangan, 'Terlambat') ? 'text-rose-600' : 'text-emerald-600' }}">
+                                            {{ $item->keterangan }}
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-5 font-medium text-slate-600 whitespace-nowrap">
+                                    <i class="fa-regular fa-clock text-sky-500 mr-1.5"></i>
+                                    {{ $item->waktu_absen ? \Carbon\Carbon::parse($item->waktu_absen)->format('H:i') : '-' }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Footer Pagination --}}
+            <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p id="pagination-info" class="text-xs font-semibold text-slate-500">Menampilkan data...</p>
+                <div id="pagination-controls" class="flex items-center gap-1.5 flex-wrap"></div>
+            </div>
+        </div>
+    @endif
+</div>
+
+<form id="export-excel-form" action="{{ route('absensi.export.excel') }}" method="GET" class="hidden">
+    <input type="hidden" name="kelas_id" value="{{ $kelas_id ?? '' }}">
+    <input type="hidden" name="tanggal" value="{{ $tanggal ?? '' }}">
+    <input type="hidden" name="format" id="export-format-input" value="xlsx_rapi">
+</form>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#tanggal", {
+            dateFormat: "Y-m-d",
+            defaultDate: "{{ $tanggal ?? '' }}",
+            altInput: true,
+            altFormat: "d/m/Y",
+            locale: "id",
+            disableMobile: "true",
+            onReady: function(selectedDates, dateStr, instance) {
+                instance.calendarContainer.classList.add('bg-white', 'p-3', 'rounded-2xl', 'shadow-xl');
+            }
+        });
+
+        const form = document.getElementById('filter-form');
+        const filterButton = document.getElementById('filter-button');
+        const buttonText = document.getElementById('button-text');
+        const loadingSpinner = filterButton.querySelector('.loading-spinner');
+
+        if (form) {
             form.addEventListener('submit', function() {
                 filterButton.disabled = true;
-                filterButton.classList.remove('bg-teal-500', 'hover:bg-teal-600');
-                filterButton.classList.add('bg-teal-300', 'cursor-not-allowed');
-
+                filterButton.classList.add('opacity-75', 'cursor-not-allowed');
                 loadingSpinner.classList.remove('hidden');
-                buttonText.innerHTML = 'Memuat...';
+                buttonText.textContent = 'Memuat...';
             });
+        }
 
-            // Atur ulang tombol saat halaman dimuat kembali dari cache browser
-            window.addEventListener('pageshow', function(event) {
-                if (event.persisted) {
-                    filterButton.disabled = false;
-                    filterButton.classList.remove('bg-teal-300', 'cursor-not-allowed');
-                    filterButton.classList.add('bg-teal-500', 'hover:bg-teal-600');
-                    loadingSpinner.classList.add('hidden');
-                    buttonText.innerHTML = '<i class="fas fa-filter mr-2"></i> Filter Data';
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                filterButton.disabled = false;
+                filterButton.classList.remove('opacity-75', 'cursor-not-allowed');
+                loadingSpinner.classList.add('hidden');
+                buttonText.innerHTML = '<i class="fas fa-filter mr-1.5"></i>Filter';
+            }
+        });
+
+        // Dropdown Ekspor Data
+        const exportBtn = document.getElementById('export-menu-btn');
+        const exportMenu = document.getElementById('export-menu');
+        if (exportBtn && exportMenu) {
+            exportBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                exportMenu.classList.toggle('hidden');
+            });
+            window.addEventListener('click', (e) => {
+                if (!exportMenu.contains(e.target) && !exportBtn.contains(e.target)) {
+                    exportMenu.classList.add('hidden');
                 }
             });
+        }
+
+        // Card Search, Filter Status, Per-Page & Pagination
+        const searchInput = document.getElementById('table-search-input');
+        const statusBtns = document.querySelectorAll('.status-filter-btn');
+        const perPageSelect = document.getElementById('per-page-select');
+        const paginationInfo = document.getElementById('pagination-info');
+        const paginationControls = document.getElementById('pagination-controls');
+        const rows = Array.from(document.querySelectorAll('.kehadiran-row'));
+        let activeStatus = 'all';
+        let currentPage = 1;
+
+        function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+            if (!paginationInfo || !paginationControls) return;
+            if (totalItems === 0) {
+                paginationInfo.textContent = 'Tidak ada data yang cocok.';
+                paginationControls.innerHTML = '';
+                return;
+            }
+            paginationInfo.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalItems} data`;
+
+            if (totalPages <= 1) {
+                paginationControls.innerHTML = '';
+                return;
+            }
+
+            let html = `<button type="button" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''} class="page-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed">&lt;</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+                const activeClass = p === currentPage
+                    ? 'bg-sky-600 text-white border-sky-600'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-sky-50';
+                html += `<button type="button" data-page="${p}" class="page-btn min-w-[32px] px-2.5 py-1.5 rounded-lg text-xs font-bold border ${activeClass} transition">${p}</button>`;
+            }
+            html += `<button type="button" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''} class="page-btn px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed">&gt;</button>`;
+            paginationControls.innerHTML = html;
+
+            paginationControls.querySelectorAll('.page-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetPage = parseInt(btn.dataset.page, 10);
+                    if (targetPage >= 1 && targetPage <= totalPages) {
+                        currentPage = targetPage;
+                        filterAndPaginate();
+                    }
+                });
+            });
+        }
+
+        function filterAndPaginate() {
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            const perPageVal = perPageSelect ? perPageSelect.value : '10';
+
+            const filtered = rows.filter(row => {
+                const matchText = !q || row.dataset.search.includes(q);
+                const matchStatus = activeStatus === 'all' || row.dataset.status === activeStatus;
+                return matchText && matchStatus;
+            });
+
+            const totalItems = filtered.length;
+            const perPage = perPageVal === 'all' ? Math.max(1, totalItems) : parseInt(perPageVal, 10);
+            const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIdx = (currentPage - 1) * perPage;
+            const endIdx = Math.min(startIdx + perPage, totalItems);
+            const visibleSet = new Set(filtered.slice(startIdx, endIdx));
+
+            rows.forEach(row => {
+                row.style.display = visibleSet.has(row) ? '' : 'none';
+            });
+
+            renderPagination(totalItems, totalPages, startIdx, endIdx);
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                currentPage = 1;
+                filterAndPaginate();
+            });
+        }
+
+        if (perPageSelect) {
+            perPageSelect.addEventListener('change', () => {
+                currentPage = 1;
+                filterAndPaginate();
+            });
+        }
+
+        statusBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeStatus = btn.dataset.status;
+                currentPage = 1;
+                statusBtns.forEach(b => {
+                    b.classList.remove('bg-sky-600', 'text-white');
+                    b.classList.add('bg-slate-100', 'text-slate-600');
+                });
+                btn.classList.remove('bg-slate-100', 'text-slate-600');
+                btn.classList.add('bg-sky-600', 'text-white');
+                filterAndPaginate();
+            });
         });
-    </script>
+
+        filterAndPaginate();
+    });
+
+    function submitExport(format) {
+        const formatInput = document.getElementById('export-format-input');
+        const exportForm = document.getElementById('export-excel-form');
+        if (formatInput && exportForm) {
+            formatInput.value = format;
+            exportForm.submit();
+        }
+        const exportMenu = document.getElementById('export-menu');
+        if (exportMenu) exportMenu.classList.add('hidden');
+    }
+</script>
 @endsection

@@ -12,9 +12,7 @@ class TahunAjaranController extends Controller
      */
     public function index()
     {
-        // Mengambil semua data tahun ajaran dari database
-        $tahun_ajaran = TahunAjaran::all();
-        // Mengirim data ke view
+        $tahun_ajaran = TahunAjaran::withCount('kelas')->orderByDesc('tahun_mulai')->get();
         return view('tahun-ajaran.index', compact('tahun_ajaran'));
     }
 
@@ -101,6 +99,12 @@ class TahunAjaranController extends Controller
      */
     public function destroy(TahunAjaran $tahunAjaran)
     {
+        $jumlahKelas = $tahunAjaran->kelas()->count();
+        if ($jumlahKelas > 0) {
+            return redirect()->route('tahun-ajaran.index')
+                ->with('error', "Tahun ajaran {$tahunAjaran->tahun_mulai}/{$tahunAjaran->tahun_selesai} tidak dapat dihapus karena masih digunakan oleh {$jumlahKelas} kelas.");
+        }
+
         $tahunAjaran->delete();
         return redirect()->route('tahun-ajaran.index')->with('success', 'Tahun ajaran berhasil dihapus.');
     }

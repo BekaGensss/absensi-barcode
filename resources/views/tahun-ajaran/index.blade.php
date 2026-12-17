@@ -4,106 +4,136 @@
 
 @section('content')
 <style>
-    /* Keyframes khusus untuk animasi masuk yang lebih halus */
-    @keyframes slide-in-up {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+    .ta-hero {
+        background: linear-gradient(125deg, #0ea5e9 0%, #2563eb 55%, #06b6d4 100%);
+        border-radius: 22px;
+        padding: 24px 28px;
+        color: #ffffff;
+        box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
+        position: relative;
+        overflow: hidden;
     }
-    .animate-slide-in-up { animation: slide-in-up 0.7s ease-out forwards; }
-    
-    /* Animasi bounce subtle untuk ikon saat kosong */
-    @keyframes bounce-subtle {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-5px); }
-    }
-    .animate-bounce-subtle { animation: bounce-subtle 1s infinite; }
 
-    /* Gaya kustom untuk tombol Kelola di mobile */
-    @media (max-width: 768px) {
-        .kelola-mobile-stack {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0.5rem;
-        }
-        .kelola-mobile-stack > * {
-            width: 100%;
-        }
+    .ta-hero::after {
+        content: '';
+        position: absolute;
+        top: -45%;
+        right: -6%;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+        pointer-events: none;
     }
+
+    .panel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 20px 24px;
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 </style>
 
-<div class="p-4 sm:p-8">
-    <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-10 border-t-8 border-teal-500 animate-slide-in-up">
-        <div class="flex flex-col md:flex-row justify-between items-center mb-8">
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-4 md:mb-0 animate-slide-in-up" style="animation-delay: 0.2s; font-family: 'Inter', sans-serif;">
-                Daftar Tahun Ajaran
-            </h1>
-            <a href="{{ route('tahun-ajaran.create') }}" class="w-full md:w-auto bg-teal-500 text-white px-6 py-3 rounded-full font-semibold hover:bg-teal-600 transition-all duration-300 transform hover:scale-105 shadow-md flex items-center justify-center space-x-2 animate-slide-in-up" style="animation-delay: 0.4s;">
-                <i class="fas fa-plus mr-2"></i>
+<div class="max-w-7xl mx-auto space-y-6">
+
+    <div class="ta-hero">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Daftar Tahun Ajaran</h1>
+                    <p class="text-sm text-sky-100 mt-0.5">Kelola periode tahun ajaran dan tentukan tahun ajaran yang sedang aktif.</p>
+                </div>
+            </div>
+
+            <a href="{{ route('tahun-ajaran.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-sky-700 hover:bg-sky-50 text-sm font-bold shadow-sm transition self-start sm:self-auto">
+                <i class="fas fa-plus"></i>
                 <span>Tambah Tahun Ajaran</span>
             </a>
         </div>
-        
-        {{-- Notifikasi --}}
-        @if(session('success'))
-            <div class="bg-green-50 border border-green-300 text-green-800 px-6 py-4 rounded-xl relative mb-6 shadow-md animate-slide-in-up" role="alert" style="animation-delay: 0.6s;">
-                <div class="flex items-center space-x-3">
-                    <i class="fas fa-check-circle text-2xl"></i>
-                    <span class="block sm:inline font-medium">{{ session('success') }}</span>
-                </div>
-            </div>
-        @endif
-
-        <div class="overflow-x-auto rounded-xl shadow-lg border border-gray-200 animate-slide-in-up" style="animation-delay: 0.8s;">
-            <table class="min-w-full bg-white table-auto rounded-xl overflow-hidden border-collapse">
-                <thead class="bg-gray-100 border-b border-gray-200 sticky top-0 z-10">
-                    <tr class="text-gray-600 uppercase text-sm leading-normal">
-                        <th class="py-4 px-3 sm:px-6 text-left font-bold">No</th>
-                        <th class="py-4 px-3 sm:px-6 text-left font-bold">Tahun Ajaran</th>
-                        <th class="py-4 px-3 sm:px-6 text-left font-bold">Status</th>
-                        <th class="py-4 px-3 sm:px-6 text-center font-bold">Kelola</th>
-                    </tr>
-                </thead>
-                <tbody class="text-gray-800 text-sm sm:text-base font-light">
-                    @forelse($tahun_ajaran as $item)
-                        <tr class="border-b border-gray-100 hover:bg-teal-50 transition duration-200 transform hover:scale-[1.01] hover:shadow-md">
-                            <td class="py-3 px-3 sm:px-6 text-left whitespace-nowrap">{{ $loop->iteration }}</td>
-                            <td class="py-3 px-3 sm:px-6 text-left">{{ $item->tahun_mulai }} / {{ $item->tahun_selesai }}</td>
-                            <td class="py-3 px-6 text-left">
-                                @if($item->is_active)
-                                    <span class="bg-green-100 text-green-700 py-1 px-3 rounded-full text-sm font-semibold">Aktif</span>
-                                @else
-                                    <span class="bg-gray-100 text-gray-700 py-1 px-3 rounded-full text-sm font-semibold">Non-aktif</span>
-                                @endif
-                            </td>
-                            <td class="py-3 px-6 text-center">
-                                <div class="flex md:flex-row kelola-mobile-stack items-center justify-center space-x-2">
-                                    <a href="{{ route('tahun-ajaran.edit', $item->id) }}" class="h-8 flex items-center justify-center px-4 py-2 rounded-full bg-yellow-100 text-yellow-600 hover:bg-yellow-300 hover:text-yellow-800 transition duration-300 font-semibold transform hover:scale-105">
-                                        Edit
-                                    </a>
-                                    <form action="{{ route('tahun-ajaran.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tahun ajaran ini?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="h-8 flex items-center justify-center px-4 py-2 rounded-full bg-red-100 text-red-600 hover:bg-red-300 hover:text-red-800 transition duration-300 font-semibold transform hover:scale-105">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="py-10 text-center text-gray-500 animate-slide-in-up" style="animation-delay: 1.2s;">
-                                <div class="flex flex-col items-center justify-center">
-                                    <i class="fas fa-calendar-alt text-5xl text-gray-300 mb-4 animate-bounce-subtle"></i>
-                                    <p class="text-lg font-semibold text-gray-600">Tidak ada data tahun ajaran.</p>
-                                    <p class="text-gray-400 mt-1">Silakan tambahkan tahun ajaran baru untuk memulai.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
     </div>
+
+    @if(session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-lg shrink-0"></i>
+            <span class="text-sm font-semibold">{{ session('success') }}</span>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-3">
+            <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg shrink-0"></i>
+            <span class="text-sm font-semibold">{{ session('error') }}</span>
+        </div>
+    @endif
+
+    @if($tahun_ajaran->isEmpty())
+        <div class="panel-card text-center py-12">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Belum Ada Tahun Ajaran</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Silakan tambahkan tahun ajaran baru untuk mulai mengelola kelas.</p>
+        </div>
+    @else
+        <div class="panel-card p-0 overflow-hidden">
+            <div class="overflow-x-auto max-h-[480px] overflow-y-auto custom-scrollbar">
+                <table class="min-w-full border-collapse">
+                    <thead class="sticky top-0 z-10 shadow-sm">
+                        <tr class="bg-sky-50 border-b border-sky-100 text-sky-900 uppercase text-xs tracking-wider">
+                            <th class="py-3.5 px-5 text-left font-bold">No</th>
+                            <th class="py-3.5 px-5 text-left font-bold">Tahun Ajaran</th>
+                            <th class="py-3.5 px-5 text-center font-bold">Jumlah Kelas</th>
+                            <th class="py-3.5 px-5 text-left font-bold">Status</th>
+                            <th class="py-3.5 px-5 text-center font-bold">Kelola</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                        @foreach($tahun_ajaran as $item)
+                            <tr class="hover:bg-sky-50/50 transition">
+                                <td class="py-3.5 px-5 font-semibold text-slate-500 whitespace-nowrap">{{ $loop->iteration }}</td>
+                                <td class="py-3.5 px-5">
+                                    <span class="font-bold text-slate-900">{{ $item->tahun_mulai }} / {{ $item->tahun_selesai }}</span>
+                                </td>
+                                <td class="py-3.5 px-5 text-center">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                                        <i class="fa-solid fa-school text-sky-500 text-[11px]"></i>
+                                        {{ $item->kelas_count ?? 0 }} Kelas
+                                    </span>
+                                </td>
+                                <td class="py-3.5 px-5">
+                                    @if($item->is_active)
+                                        <span class="inline-block px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-sm">Aktif</span>
+                                    @else
+                                        <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Non-aktif</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-5 text-center">
+                                    <div class="inline-flex items-center justify-center gap-2">
+                                        <a href="{{ route('tahun-ajaran.edit', $item->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
+                                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                                        </a>
+                                        <form action="{{ route('tahun-ajaran.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus tahun ajaran ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition">
+                                                <i class="fa-solid fa-trash"></i> Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
 </div>
 @endsection

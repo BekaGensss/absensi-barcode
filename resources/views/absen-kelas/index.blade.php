@@ -4,166 +4,252 @@
 
 @section('content')
 <style>
-    /* Keyframes khusus untuk animasi masuk yang lebih halus */
-    @keyframes slide-in-up {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
+    .absen-hero {
+        background: linear-gradient(125deg, #0ea5e9 0%, #2563eb 55%, #06b6d4 100%);
+        border-radius: 22px;
+        padding: 24px 28px;
+        color: #ffffff;
+        box-shadow: 0 14px 32px rgba(14, 165, 233, 0.22);
+        position: relative;
+        overflow: hidden;
     }
-    .animate-slide-in-up { animation: slide-in-up 0.7s ease-out forwards; }
-    
-    /* Animasi bounce subtle untuk ikon saat kosong */
-    @keyframes bounce-subtle {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(-5px); }
-    }
-    .animate-bounce-subtle { animation: bounce-subtle 1s infinite; }
 
-    /* Gaya khusus untuk radio button yang diubah menjadi badge */
+    .absen-hero::after {
+        content: '';
+        position: absolute;
+        top: -45%;
+        right: -6%;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .panel-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 20px 24px;
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+    }
+
     .radio-badge input[type="radio"] {
         display: none;
     }
+
     .radio-badge input[type="radio"] + span {
-        transition: all 0.2s ease-in-out;
+        transition: all 0.18s ease;
         cursor: pointer;
-        padding: 0.35rem 0.75rem;
+        padding: 0.38rem 0.85rem;
         border-radius: 9999px;
-        font-weight: 600;
-        font-size: 0.875rem; /* text-sm */
+        font-weight: 700;
+        font-size: 0.78rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        border: 1px solid transparent;
+        border: 1px solid #e2e8f0;
+        background-color: #f8fafc;
+        color: #64748b;
     }
-    .radio-badge input[type="radio"]:not(:checked) + span {
-        background-color: #f3f4f6; /* bg-gray-100 */
-        color: #6b7280; /* text-gray-500 */
+
+    .radio-badge input[type="radio"]:hover + span {
+        border-color: #cbd5e1;
+        background-color: #f1f5f9;
     }
-    .radio-badge input[type="radio"]:checked + span {
-        border-color: transparent;
-    }
+
     .radio-badge input[type="radio"][value="Hadir"]:checked + span {
-        background-color: #d1fae5; /* bg-green-100 */
-        color: #065f46; /* text-green-700 */
+        background-color: #10b981;
+        border-color: #10b981;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
     }
+
     .radio-badge input[type="radio"][value="Sakit"]:checked + span {
-        background-color: #fef3c7; /* bg-yellow-100 */
-        color: #b45309; /* text-yellow-700 */
+        background-color: #f59e0b;
+        border-color: #f59e0b;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
     }
+
     .radio-badge input[type="radio"][value="Izin"]:checked + span {
-        background-color: #dbeafe; /* bg-blue-100 */
-        color: #1e40af; /* text-blue-700 */
+        background-color: #0ea5e9;
+        border-color: #0ea5e9;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(14, 165, 233, 0.25);
     }
+
     .radio-badge input[type="radio"][value="Alfa"]:checked + span {
-        background-color: #fee2e2; /* bg-red-100 */
-        color: #991b1b; /* text-red-700 */
+        background-color: #f43f5e;
+        border-color: #f43f5e;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(244, 63, 94, 0.25);
     }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
 </style>
 
-<div class="p-4 sm:p-8">
-    <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-10 border-t-8 border-teal-500 animate-slide-in-up">
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-800 mb-8 text-center sm:text-left animate-slide-in-up" style="animation-delay: 0.2s; font-family: 'Inter', sans-serif;">
-            Absensi Manual Per Kelas
-        </h1>
+<div class="max-w-7xl mx-auto space-y-6">
 
-        {{-- Notifikasi --}}
-        @if(session('success'))
-            <div class="bg-green-50 border border-green-300 text-green-800 px-6 py-4 rounded-xl relative mb-6 shadow-md animate-slide-in-up" role="alert" style="animation-delay: 0.4s;">
-                <div class="flex items-center space-x-3">
-                    <i class="fas fa-check-circle text-2xl"></i>
-                    <span class="block sm:inline font-medium">{{ session('success') }}</span>
+    {{-- Top Cheerful Hero --}}
+    <div class="absen-hero">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Absensi Manual Per Kelas</h1>
+                    <p class="text-sm text-sky-100 mt-0.5">Catat atau perbarui status kehadiran siswa serta lampiran izin/sakit hari ini.</p>
                 </div>
             </div>
-        @endif
-        @if(session('error'))
-            <div class="bg-red-50 border border-red-300 text-red-800 px-6 py-4 rounded-xl relative mb-6 shadow-md animate-slide-in-up" role="alert" style="animation-delay: 0.4s;">
-                <div class="flex items-center space-x-3">
-                    <i class="fas fa-exclamation-triangle text-2xl"></i>
-                    <span class="block sm:inline font-medium">{{ session('error') }}</span>
+
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 backdrop-blur-sm border border-white/25 text-xs font-bold self-start sm:self-auto">
+                <i class="fa-regular fa-calendar"></i>
+                <span>{{ \Carbon\Carbon::today()->translatedFormat('d F Y') }}</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Notifikasi --}}
+    @if(session('success'))
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-lg shrink-0"></i>
+            <span class="text-sm font-semibold">{{ session('success') }}</span>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-3">
+            <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg shrink-0"></i>
+            <span class="text-sm font-semibold">{{ session('error') }}</span>
+        </div>
+    @endif
+
+    {{-- Form Pilih Kelas & Cari Siswa --}}
+    <div class="panel-card">
+        <form action="{{ route('absen-kelas.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-5">
+                <label for="kelas_id" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pilih Kelas</label>
+                <div class="relative">
+                    <i class="fas fa-chalkboard-teacher absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none"></i>
+                    <select name="kelas_id" id="kelas_id" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm font-medium text-slate-800 cursor-pointer focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400 transition">
+                        <option value="">-- Pilih Kelas --</option>
+                        @foreach($kelas as $k)
+                            <option value="{{ $k->id }}" {{ $selected_kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
-        @endif
 
-        {{-- Form Pencarian dan Filter --}}
-        <form action="{{ route('absen-kelas.index') }}" method="GET" class="animate-slide-in-up" style="animation-delay: 0.6s;">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end mb-8">
+            <div class="md:col-span-4">
+                <label for="search" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cari Nama Siswa</label>
                 <div class="relative">
-                    <label for="kelas_id" class="block text-sm font-medium text-gray-700 mb-1">Pilih Kelas</label>
-                    <div class="relative mt-1">
-                        <select name="kelas_id" id="kelas_id" class="block w-full rounded-lg border border-gray-300 shadow-sm pl-10 pr-4 py-2 text-gray-900 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300 hover:border-gray-400">
-                            <option value="">-- Pilih Kelas --</option>
-                            @foreach($kelas as $k)
-                                <option value="{{ $k->id }}" {{ $selected_kelas_id == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
-                            @endforeach
-                        </select>
-                        <i class="fas fa-chalkboard-teacher absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition duration-300"></i>
-                    </div>
+                    <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none"></i>
+                    <input type="text" name="search" id="search" placeholder="Ketik nama siswa..." value="{{ $search }}" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-sky-400 transition">
                 </div>
-                <div class="relative">
-                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Cari Siswa</label>
-                    <div class="relative mt-1">
-                        <input type="text" name="search" id="search" placeholder="Masukkan nama siswa..." value="{{ $search }}" class="block w-full rounded-lg border border-gray-300 shadow-sm pl-10 pr-4 py-2 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all duration-300 hover:border-gray-400">
-                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none transition duration-300"></i>
-                    </div>
+            </div>
+
+            <div class="md:col-span-3">
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-sm transition inline-flex items-center justify-center gap-2">
+                    <i class="fas fa-search"></i>
+                    <span>Tampilkan Siswa</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {{-- Tabel Absensi Siswa --}}
+    @if($selected_kelas_id && $siswa_list->isNotEmpty())
+        <form action="{{ route('absen-kelas.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+            @csrf
+            <input type="hidden" name="kelas_id" value="{{ $selected_kelas_id }}">
+
+            {{-- Quick Actions Bar --}}
+            <div class="panel-card flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">
+                        {{ $siswa_list->count() }} Siswa
+                    </span>
+                    <span class="text-xs text-slate-500">Pilih status kehadiran untuk masing-masing siswa.</span>
                 </div>
-                <div class="w-full">
-                    <button type="submit" class="w-full bg-teal-500 text-white px-6 py-2.5 rounded-full font-semibold text-sm hover:bg-teal-600 transition-all duration-300 transform hover:scale-105 shadow-md flex items-center justify-center space-x-2">
-                        <i class="fas fa-search mr-2"></i>
-                        <span>Tampilkan Siswa</span>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="mark-all-hadir" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-check-double"></i> Tandai Semua Hadir
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                        <i class="fas fa-save"></i> Simpan Absensi
                     </button>
                 </div>
             </div>
-        </form>
 
-        {{-- Tabel Absensi Siswa --}}
-        @if($selected_kelas_id && $siswa_list->isNotEmpty())
-            <form action="{{ route('absen-kelas.store') }}" method="POST" enctype="multipart/form-data" class="animate-slide-in-up" style="animation-delay: 0.8s;">
-                @csrf
-                <input type="hidden" name="kelas_id" value="{{ $selected_kelas_id }}">
-                <div class="overflow-x-auto rounded-xl shadow-lg border border-gray-200 mt-8">
-                    <table class="min-w-full bg-white table-auto rounded-xl overflow-hidden border-collapse">
-                        <thead class="bg-gray-100 border-b border-gray-200 sticky top-0 z-10">
-                            <tr class="text-gray-600 uppercase text-sm leading-normal">
-                                <th class="py-4 px-3 sm:px-6 text-left font-bold">Nama Siswa</th>
-                                <th class="py-4 px-3 sm:px-6 text-center font-bold">Kehadiran</th>
-                                <th class="py-4 px-3 sm:px-6 text-center font-bold">Unggah Lampiran</th>
+            <div class="panel-card p-0 overflow-hidden">
+                <div class="overflow-x-auto max-h-[520px] overflow-y-auto custom-scrollbar">
+                    <table class="min-w-full border-collapse">
+                        <thead class="sticky top-0 z-10 shadow-sm">
+                            <tr class="bg-sky-50 border-b border-sky-100 text-sky-900 uppercase text-xs tracking-wider">
+                                <th class="py-3.5 px-5 text-left font-bold">No</th>
+                                <th class="py-3.5 px-5 text-left font-bold">Siswa</th>
+                                <th class="py-3.5 px-5 text-center font-bold">Kehadiran</th>
+                                <th class="py-3.5 px-5 text-center font-bold">Lampiran</th>
                             </tr>
                         </thead>
-                        <tbody class="text-gray-800 text-sm sm:text-base font-light">
+                        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
                             @foreach($siswa_list as $siswa)
-                                <tr class="border-b border-gray-100 hover:bg-teal-50 transition duration-200 transform hover:scale-[1.01] hover:shadow-md">
-                                    <td class="py-3 px-3 sm:px-6 text-left whitespace-nowrap">{{ $siswa->nama_siswa }}</td>
-                                    <td class="py-3 px-6 text-center space-x-2 radio-badge">
-                                        <label>
-                                            <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Hadir" {{ ($absensi_hari_ini[$siswa->id]->status ?? '') == 'Hadir' ? 'checked' : '' }}>
-                                            <span>Hadir</span>
-                                        </label>
-                                        <label>
-                                            <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Sakit" {{ ($absensi_hari_ini[$siswa->id]->status ?? '') == 'Sakit' ? 'checked' : '' }}>
-                                            <span>Sakit</span>
-                                        </label>
-                                        <label>
-                                            <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Izin" {{ ($absensi_hari_ini[$siswa->id]->status ?? '') == 'Izin' ? 'checked' : '' }}>
-                                            <span>Izin</span>
-                                        </label>
-                                        <label>
-                                            <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Alfa" {{ ($absensi_hari_ini[$siswa->id]->status ?? '') == 'Alfa' ? 'checked' : '' }}>
-                                            <span>Alfa</span>
-                                        </label>
-                                        <input type="hidden" name="absensi[{{ $siswa->id }}][siswa_id]" value="{{ $siswa->id }}">
+                                @php
+                                    $currentStatus = $absensi_hari_ini[$siswa->id]->status ?? 'Hadir';
+                                @endphp
+                                <tr class="hover:bg-sky-50/40 transition">
+                                    <td class="py-3.5 px-5 font-semibold text-slate-500 whitespace-nowrap">{{ $loop->iteration }}</td>
+                                    <td class="py-3.5 px-5">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                                {{ strtoupper(substr($siswa->nama_siswa, 0, 1)) }}
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-slate-900">{{ $siswa->nama_siswa }}</p>
+                                                <p class="text-xs text-slate-400 font-mono">{{ $siswa->nisn }}</p>
+                                            </div>
+                                        </div>
                                     </td>
-                                    <td class="py-3 px-6 text-center" id="attachment-cell-{{ $siswa->id }}">
+                                    <td class="py-3.5 px-5 text-center">
+                                        <div class="inline-flex flex-wrap items-center justify-center gap-1.5 radio-badge">
+                                            <label>
+                                                <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Hadir" {{ $currentStatus == 'Hadir' ? 'checked' : '' }}>
+                                                <span>Hadir</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Sakit" {{ $currentStatus == 'Sakit' ? 'checked' : '' }}>
+                                                <span>Sakit</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Izin" {{ $currentStatus == 'Izin' ? 'checked' : '' }}>
+                                                <span>Izin</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" name="absensi[{{ $siswa->id }}][status]" value="Alfa" {{ $currentStatus == 'Alfa' ? 'checked' : '' }}>
+                                                <span>Alfa</span>
+                                            </label>
+                                            <input type="hidden" name="absensi[{{ $siswa->id }}][siswa_id]" value="{{ $siswa->id }}">
+                                        </div>
+                                    </td>
+                                    <td class="py-3.5 px-5 text-center" id="attachment-cell-{{ $siswa->id }}">
                                         <div class="flex flex-col items-center">
                                             @if ($absensi_hari_ini[$siswa->id]->attachment ?? false)
-                                                <div class="flex space-x-2 text-sm">
-                                                    <a href="{{ asset('storage/' . $absensi_hari_ini[$siswa->id]->attachment) }}" target="_blank" class="text-teal-600 hover:text-teal-800 transition-colors duration-300 font-medium flex items-center">
-                                                        <i class="fas fa-file-alt mr-1"></i> Lihat
+                                                <div class="inline-flex items-center gap-2">
+                                                    <a href="{{ asset('storage/' . $absensi_hari_ini[$siswa->id]->attachment) }}" target="_blank" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition inline-flex items-center gap-1">
+                                                        <i class="fas fa-file-alt"></i> Lihat
                                                     </a>
-                                                    <button type="button" onclick="deleteAttachment({{ $absensi_hari_ini[$siswa->id]->id }}, {{ $siswa->id }})" class="text-red-600 hover:text-red-800 transition-colors duration-300 font-medium flex items-center">
-                                                        <i class="fas fa-trash-alt mr-1"></i> Hapus
+                                                    <button type="button" onclick="deleteAttachment({{ $absensi_hari_ini[$siswa->id]->id }}, {{ $siswa->id }})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition inline-flex items-center gap-1">
+                                                        <i class="fas fa-trash-alt"></i> Hapus
                                                     </button>
                                                 </div>
+                                            @elseif ($currentStatus !== 'Hadir')
+                                                <input type="file" name="absensi[{{ $siswa->id }}][attachment]" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer">
                                             @else
-                                                <input type="file" name="absensi[{{ $siswa->id }}][attachment]" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer transition-colors duration-300">
+                                                <span class="text-xs text-slate-400">-</span>
                                             @endif
                                         </div>
                                     </td>
@@ -172,39 +258,62 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="mt-8 flex justify-end">
-                    <button type="submit" class="bg-teal-500 text-white px-6 py-3 rounded-full font-semibold text-sm hover:bg-teal-600 transition-all duration-300 transform hover:scale-105 shadow-md flex items-center space-x-2">
-                        <i class="fas fa-save mr-2"></i>
+
+                <div class="px-5 py-4 bg-slate-50/80 border-t border-slate-100 flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
+                        <i class="fas fa-save"></i>
                         <span>Simpan Absensi</span>
                     </button>
                 </div>
-            </form>
-        @elseif($selected_kelas_id)
-            <div class="p-4 rounded-xl shadow-sm text-sm text-yellow-700 bg-yellow-50 flex items-start space-x-3 mt-8 animate-slide-in-up" style="animation-delay: 0.8s;">
-                <i class="fas fa-exclamation-circle text-lg mt-1 text-yellow-500"></i>
-                <p>
-                    Tidak ada data siswa di kelas ini.
-                </p>
             </div>
-        @endif
-    </div>
+        </form>
+    @elseif($selected_kelas_id)
+        <div class="panel-card text-center py-12">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fas fa-user-slash"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Tidak Ada Siswa Ditemukan</h3>
+            <p class="text-sm text-slate-500 mt-1">Belum ada data siswa di kelas ini atau pencarian tidak cocok.</p>
+        </div>
+    @else
+        <div class="panel-card text-center py-12">
+            <div class="w-14 h-14 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fas fa-chalkboard-user"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800">Pilih Kelas Terlebih Dahulu</h3>
+            <p class="text-sm text-slate-500 mt-1">Pilih kelas pada panel di atas lalu klik <strong>Tampilkan Siswa</strong> untuk mengisi absensi manual.</p>
+        </div>
+    @endif
 </div>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const markAllBtn = document.getElementById('mark-all-hadir');
+        if (markAllBtn) {
+            markAllBtn.addEventListener('click', () => {
+                document.querySelectorAll('input[type="radio"][value="Hadir"]').forEach(radio => {
+                    radio.checked = true;
+                    radio.dispatchEvent(new Event('change'));
+                });
+            });
+        }
+
         document.querySelectorAll('input[type=radio]').forEach(radio => {
             radio.addEventListener('change', (event) => {
-                const siswaId = event.target.name.match(/\[(\d+)\]/)[1];
+                const match = event.target.name.match(/\[(\d+)\]/);
+                if (!match) return;
+                const siswaId = match[1];
                 const status = event.target.value;
                 const attachmentCell = document.getElementById(`attachment-cell-${siswaId}`);
+                if (!attachmentCell) return;
 
                 if (status === 'Hadir') {
-                    if (attachmentCell.querySelector('input[type="file"]')) {
-                        attachmentCell.innerHTML = '';
+                    if (attachmentCell.querySelector('input[type="file"]') || attachmentCell.querySelector('span')) {
+                        attachmentCell.innerHTML = '<span class="text-xs text-slate-400">-</span>';
                     }
                 } else {
                     if (!attachmentCell.querySelector('input[type="file"]') && !attachmentCell.querySelector('a')) {
-                         attachmentCell.innerHTML = `<input type="file" name="absensi[${siswaId}][attachment]" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer transition-colors duration-300">`;
+                        attachmentCell.innerHTML = `<input type="file" name="absensi[${siswaId}][attachment]" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer">`;
                     }
                 }
             });
@@ -214,7 +323,7 @@
     function deleteAttachment(absensiId, siswaId) {
         if (confirm('Apakah Anda yakin ingin menghapus lampiran ini?')) {
             const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            
+
             fetch(`{{ url('absen-kelas') }}/${absensiId}/attachment`, {
                 method: 'DELETE',
                 headers: {
@@ -223,17 +332,13 @@
                 }
             })
             .then(response => {
-                if (!response.ok) {
-                    throw new Error('Gagal menghapus lampiran.');
-                }
+                if (!response.ok) throw new Error('Gagal menghapus lampiran.');
                 return response.json();
             })
             .then(data => {
                 const cell = document.getElementById(`attachment-cell-${data.siswaId}`);
                 if (cell) {
-                    cell.innerHTML = `
-                        <input type="file" name="absensi[${data.siswaId}][attachment]" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer transition-colors duration-300">
-                    `;
+                    cell.innerHTML = `<input type="file" name="absensi[${data.siswaId}][attachment]" class="text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer">`;
                 }
                 alert(data.message);
             })

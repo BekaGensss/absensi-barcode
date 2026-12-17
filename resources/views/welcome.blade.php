@@ -1,448 +1,1465 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Absensi Sekolah</title>
+    <title>{{ config('app.name', 'Sistem Absensi Sekolah') }} — Presensi Digital Modern</title>
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/tsparticles-slim@2.12.0/tsparticles.slim.min.js"></script>
-    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --primary-color: #007BFF;
-            --secondary-color: #0056b3;
-            --glass-bg: rgba(255, 255, 255, 0.6);
-            --border-color: rgba(0, 0, 0, 0.1);
-            --shadow-color: rgba(0, 0, 0, 0.08);
-            --text-color: #333;
-            --text-color-light: #fff;
-            --glow-color: rgba(0, 123, 255, 0.2);
-            --particle-color: #333;
+            --bg-page: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-soft: #f1f5f9;
+            --bg-glass: rgba(255, 255, 255, 0.82);
+            --header-bg: linear-gradient(90deg, rgba(224, 242, 254, 0.92) 0%, rgba(236, 254, 255, 0.92) 100%);
+            --footer-bg: linear-gradient(90deg, rgba(224, 242, 254, 0.90) 0%, rgba(240, 249, 255, 0.90) 100%);
+            --header-border: rgba(56, 189, 248, 0.38);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: rgba(15, 23, 42, 0.08);
+            --border-strong: rgba(15, 23, 42, 0.14);
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.1);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.12);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.12);
+            --mesh-1: rgba(37, 99, 235, 0.12);
+            --mesh-2: rgba(16, 185, 129, 0.10);
         }
 
-        body.theme-malam {
-            --glass-bg: rgba(0, 0, 0, 0.4);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --shadow-color: rgba(0, 0, 0, 0.3);
-            --text-color: #E2E8F0;
-            --text-color-light: #fff;
-            --glow-color: rgba(100, 150, 255, 0.3);
-            --particle-color: #fff;
+        [data-theme="dark"] {
+            --bg-page: #0b1120;
+            --bg-surface: #111827;
+            --bg-surface-soft: #1e293b;
+            --bg-glass: rgba(15, 23, 42, 0.78);
+            --header-bg: linear-gradient(90deg, rgba(14, 34, 61, 0.88) 0%, rgba(15, 45, 58, 0.88) 100%);
+            --footer-bg: linear-gradient(90deg, rgba(14, 34, 61, 0.88) 0%, rgba(15, 45, 58, 0.88) 100%);
+            --header-border: rgba(56, 189, 248, 0.25);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --accent: #3b82f6;
+            --accent-hover: #60a5fa;
+            --accent-soft: rgba(59, 130, 246, 0.16);
+            --emerald: #34d399;
+            --emerald-soft: rgba(52, 211, 153, 0.15);
+            --amber: #fbbf24;
+            --amber-soft: rgba(251, 191, 36, 0.15);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+            --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+            --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.5);
+            --mesh-1: rgba(59, 130, 246, 0.16);
+            --mesh-2: rgba(16, 185, 129, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
             position: relative;
-            background-image: url('{{ asset('images/bg_sekolah.png') }}');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            color: var(--text-color);
-            overflow: hidden;
-            transition: color 0.8s ease;
         }
 
-        /* --- Perubahan untuk Latar Belakang & Overlay --- */
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.5); /* Overlay putih terang untuk tema siang */
-            transition: background 0.8s ease;
-            z-index: -2;
-        }
-        body.theme-malam::before {
-            background: rgba(0, 0, 0, 0.6); /* Overlay gelap untuk tema malam */
-        }
-        
-        #preloader {
+        /* Subtle Aurora / Organic Mesh Background */
+        .ambient-bg {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            opacity: 1;
-            visibility: visible;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-        #preloader.loaded {
-            opacity: 0;
-            visibility: hidden;
-        }
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 4px solid var(--border-color);
-            border-top-color: var(--primary-color);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes pulseShadow {
-            0% { box-shadow: 0 8px 30px var(--shadow-color); }
-            50% { box-shadow: 0 12px 40px var(--glow-color); }
-            100% { box-shadow: 0 8px 30px var(--shadow-color); }
-        }
-
-        #tsparticles {
-            position: absolute;
-            width: 100%;
-            height: 100%;
+            inset: 0;
             z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 10%, var(--mesh-1), transparent 60%),
+                radial-gradient(ellipse 60% 45% at 90% 15%, var(--mesh-2), transparent 55%),
+                radial-gradient(ellipse 65% 55% at 70% 90%, var(--mesh-1), transparent 60%);
+        }
+
+        .aurora-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.45;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .aurora-orb-1 {
+            width: 420px;
+            height: 420px;
+            top: -120px;
+            left: -80px;
+            background: var(--mesh-1);
+        }
+
+        .aurora-orb-2 {
+            width: 380px;
+            height: 380px;
+            bottom: -100px;
+            right: -60px;
+            background: var(--mesh-2);
+        }
+
+        .dot-texture {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.35;
+            mask-image: radial-gradient(ellipse at 50% 35%, black 25%, transparent 75%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 35%, black 25%, transparent 75%);
+        }
+
+        .bg-waves {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            pointer-events: none;
+            line-height: 0;
+            opacity: 0.55;
+        }
+
+        .bg-waves svg {
+            width: 100%;
+            height: 180px;
+            display: block;
         }
 
         .container {
-            text-align: center;
-            background-color: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            padding: 40px 60px;
-            border-radius: 20px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 8px 30px var(--shadow-color);
-            max-width: 800px;
-            opacity: 0;
-            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, pulseShadow 4s ease-in-out infinite;
-            animation-delay: 0.5s;
-        }
-        
-        .container h1 {
-            color: var(--text-color);
-            font-weight: 800;
-            margin-bottom: 10px;
-            font-size: 3.2em;
-            letter-spacing: -1px;
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            animation-delay: 1s;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
         }
 
-        .container p {
-            font-size: 1.1em;
-            margin-top: 0;
-            margin-bottom: 30px;
-            font-weight: 400;
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            animation-delay: 1.2s;
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: var(--header-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1.5px solid var(--header-border);
+            box-shadow: 0 4px 20px rgba(14, 165, 233, 0.08);
         }
 
-        #dynamic-quote {
-            font-style: italic;
-            font-size: 1.1em;
-            margin-top: 25px;
-            line-height: 1.6;
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            animation-delay: 1.4s;
-        }
-        
-        .auth-links {
-            position: absolute;
-            top: 30px;
-            right: 30px;
+        .navbar-inner {
             display: flex;
-            gap: 15px;
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            animation-delay: 1.6s;
-        }
-        .auth-links a {
-            color: var(--text-color-light);
-            background-color: var(--primary-color);
-            padding: 12px 20px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            box-shadow: 0 4px 15px var(--shadow-color);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-            position: relative;
-            overflow: hidden;
-        }
-        .auth-links a:hover {
-            background-color: var(--secondary-color);
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px var(--glow-color);
-        }
-        .auth-links a i {
-            margin-right: 8px;
-            transition: transform 0.3s ease;
-        }
-        .auth-links a:hover i {
-            transform: scale(1.1) rotate(5deg);
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            height: 74px;
         }
 
-        .real-time-info {
-            position: absolute;
-            top: 30px;
-            left: 30px;
-            background-color: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            padding: 15px 20px;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 800;
+            font-size: 1.1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            object-fit: contain;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-sub {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .status-pill .clock-mono {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status-divider {
+            width: 1px;
+            height: 14px;
+            background: var(--border-strong);
+        }
+
+        .weather-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .weather-chip img {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Mobile status strip */
+        .mobile-status-bar {
+            display: none;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 8px 16px;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            width: 40px;
+            height: 40px;
             border-radius: 12px;
             border: 1px solid var(--border-color);
-            color: var(--text-color);
-            font-size: 0.9em;
-            text-align: left;
-            opacity: 0;
-            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, pulseShadow 4s ease-in-out infinite;
-            animation-delay: 1.8s;
-        }
-        .real-time-info span {
-            display: block;
-            font-variant-numeric: tabular-nums;
-            margin-bottom: 5px;
-        }
-        .real-time-info i {
-            margin-right: 10px;
-            color: var(--primary-color);
-        }
-        .real-time-info span:last-child {
-            margin-bottom: 0;
-        }
-        #real-time-weather {
-            display: flex;
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            display: inline-flex;
             align-items: center;
-        }
-        #real-time-weather img {
-            width: 25px;
-            height: 25px;
-            margin-right: 8px;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .social-links {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 20px;
-            animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            animation-delay: 2s;
-            opacity: 0;
+        .btn-icon:hover {
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
         }
-        .social-links a {
-            display: flex;
-            justify-content: center;
+
+        .btn {
+            display: inline-flex;
             align-items: center;
-            width: 45px;
-            height: 45px;
-            background-color: var(--glass-bg);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border-radius: 50%;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #4f46e5);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.35);
+        }
+
+        .btn-emerald {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.22);
+        }
+
+        .btn-emerald:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(16, 185, 129, 0.32);
+        }
+
+        .btn-outline {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-surface-soft);
+            transform: translateY(-1px);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 36px 0 36px;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            align-items: stretch;
+        }
+
+        .hero-left {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .hero-title {
+            font-size: clamp(1.95rem, 3.3vw, 2.85rem);
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.03em;
+            margin-bottom: 14px;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, var(--accent), #06b6d4 55%, var(--emerald));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-desc {
+            font-size: 1.02rem;
+            color: var(--text-secondary);
+            max-width: 560px;
+            margin-bottom: 24px;
+        }
+
+        .hero-cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn-lg {
+            padding: 13px 24px;
+            font-size: 0.95rem;
+            border-radius: 14px;
+        }
+
+        /* Quick Student Portal Box */
+        .student-portal-box {
+            background: var(--bg-surface);
             border: 1px solid var(--border-color);
-            box-shadow: 0 4px 15px var(--shadow-color);
-            color: var(--text-color);
-            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: var(--shadow-md);
+            max-width: 560px;
+            margin-bottom: 20px;
         }
-        .social-links a:hover {
-            transform: translateY(-5px) scale(1.1);
-            color: var(--text-color-light);
-            box-shadow: 0 8px 25px var(--glow-color);
+
+        .student-portal-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
         }
-        .social-links a.facebook:hover { background-color: #1877F2; }
-        .social-links a.linkedin:hover { background-color: #0A66C2; }
-        .social-links a.instagram:hover { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); }
-        .social-links a.youtube:hover { background-color: #FF0000; }
-        
-        body.theme-malam .social-links a {
-            background-color: rgba(0, 0, 0, 0.4);
-            color: var(--text-color);
+
+        .student-portal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .student-portal-input {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface-soft);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .student-portal-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .student-portal-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .student-search-feedback {
+            margin-top: 10px;
+            font-size: 0.84rem;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .student-search-feedback.is-error {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+        }
+
+        [data-theme="dark"] .student-search-feedback.is-error {
+            color: #fca5a5;
+        }
+
+        .student-search-list {
+            margin-top: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-surface-soft);
+            overflow: hidden;
+            display: none;
+        }
+
+        .student-search-list.is-open {
+            display: block;
+        }
+
+        .student-search-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.84rem;
+        }
+
+        .student-search-item:last-child {
+            border-bottom: none;
+        }
+
+        .student-search-meta strong {
+            display: block;
+            color: var(--text-primary);
+        }
+
+        .student-search-meta span {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .student-search-btns {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-xs {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            border-radius: 8px;
+        }
+
+        /* Quote Strip */
+        .quote-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: var(--bg-surface-soft);
+            border-left: 3px solid var(--accent);
+            max-width: 560px;
+        }
+
+        .quote-card i {
+            color: var(--accent);
+            margin-top: 3px;
+            font-size: 0.95rem;
+        }
+
+        .quote-text {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .quote-author {
+            display: block;
+            margin-top: 4px;
+            font-style: normal;
+            font-weight: 700;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Right Hero Visual Card */
+        .showcase-card {
+            position: relative;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            height: 100%;
+        }
+
+        .showcase-banner {
+            position: relative;
+            flex: 1;
+            min-height: 230px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #1e293b;
+        }
+
+        .showcase-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.88;
+        }
+
+        .showcase-banner-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.1) 0%, rgba(15, 23, 42, 0.82) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 18px;
+            color: #ffffff;
+        }
+
+        .showcase-banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+            background: rgba(16, 185, 129, 0.92);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .showcase-banner-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .scan-preview {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-radius: 16px;
+            background: var(--bg-surface-soft);
+            border: 1px solid var(--border-color);
+        }
+
+        .qr-box {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            border-radius: 14px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--text-primary);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 6px;
+            right: 6px;
+            height: 2px;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+            animation: scanMove 2.2s ease-in-out infinite;
+        }
+
+        @keyframes scanMove {
+            0%, 100% { top: 10px; }
+            50% { top: 54px; }
+        }
+
+        .scan-info h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .scan-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .mini-stat {
+            padding: 12px 10px;
+            border-radius: 14px;
+            background: var(--bg-surface-soft);
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .mini-stat-value {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .mini-stat-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Sections */
+        .section {
+            padding: 28px 0 44px;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 640px;
+            margin: 0 auto 32px;
+        }
+
+        .section-header h2 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* 3 Steps Flow */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .step-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+        }
+
+        .step-card h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .step-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--border-strong);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-card h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* Announcements */
+        .announcements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .announcement-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--emerald);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .announcement-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--emerald);
+            margin-bottom: 8px;
+        }
+
+        .announcement-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .announcement-card p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1.5px solid var(--header-border);
+            padding: 24px 0;
+            background: var(--footer-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-copy {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .footer-links a {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+            .status-pill {
+                display: none;
+            }
+            .mobile-status-bar {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .navbar-inner {
+                height: 66px;
+            }
+            .brand-sub {
+                display: none;
+            }
+            .btn {
+                padding: 9px 14px;
+                font-size: 0.84rem;
+            }
+            .hero {
+                padding: 28px 0 24px;
+            }
+            .student-portal-actions {
+                grid-template-columns: 1fr;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
         }
     </style>
 </head>
 <body>
-    <div id="preloader"><div class="spinner"></div></div>
+    <div class="ambient-bg"></div>
+    <div class="aurora-orb aurora-orb-1"></div>
+    <div class="aurora-orb aurora-orb-2"></div>
+    <div class="dot-texture"></div>
+    <div class="bg-waves" aria-hidden="true">
+        <svg viewBox="0 0 1440 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,128L60,138.7C120,149,240,171,360,165.3C480,160,600,128,720,117.3C840,107,960,117,1080,133.3C1200,149,1320,171,1380,181.3L1440,192L1440,220L0,220Z" fill="var(--accent-soft)"></path>
+            <path d="M0,176L80,165.3C160,155,320,133,480,138.7C640,144,800,176,960,181.3C1120,187,1280,165,1360,154.7L1440,144L1440,220L0,220Z" fill="var(--emerald-soft)"></path>
+        </svg>
+    </div>
 
-    <div id="tsparticles"></div>
+    <!-- Navbar -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{{ url('/') }}" class="brand">
+                <img src="{{ asset('images/Logo_Bk.png') }}" alt="Logo Sekolah" class="brand-logo" onerror="this.style.display='none'">
+                <div>
+                    <span>{{ config('app.name', 'Sistem Absensi') }}</span>
+                    <span class="brand-sub">Portal Presensi Digital</span>
+                </div>
+            </a>
 
-    <div class="auth-links">
-        @if (Route::has('login'))
-            <a href="{{ route('login') }}"><i class="fa-solid fa-right-to-bracket"></i>Login</a>
-            <a href="{{ route('register') }}"><i class="fa-solid fa-user-plus"></i>Register</a>
+            <div class="status-pill" aria-live="polite">
+                <span><i class="fa-regular fa-calendar"></i> <span id="real-time-date">Memuat tanggal...</span></span>
+                <span class="status-divider"></span>
+                <span class="clock-mono" id="real-time-clock">--:--:--</span>
+                <span class="status-divider"></span>
+                <span class="weather-chip" id="real-time-weather">
+                    <i class="fa-solid fa-cloud-sun"></i> <span>Memuat cuaca...</span>
+                </span>
+            </div>
+
+            <div class="nav-actions">
+                <button type="button" class="btn-icon" id="theme-toggle" aria-label="Ganti Tema" title="Ganti Tema Terang/Gelap">
+                    <i class="fa-solid fa-moon" id="theme-icon"></i>
+                </button>
+
+                @if (Route::has('login'))
+                    @auth
+                        <a href="{{ route('home') }}" class="btn btn-primary">
+                            <i class="fa-solid fa-gauge-high"></i> Dashboard
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-primary">
+                            <i class="fa-solid fa-right-to-bracket"></i> Masuk
+                        </a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="btn btn-outline">
+                                <i class="fa-solid fa-user-plus"></i> Daftar
+                            </a>
+                        @endif
+                    @endauth
+                @endif
+            </div>
+        </div>
+
+        <div class="mobile-status-bar">
+            <span><i class="fa-regular fa-clock"></i> <span class="clock-mono" id="mobile-clock">--:--:--</span></span>
+            <span class="weather-chip" id="mobile-weather"><i class="fa-solid fa-cloud-sun"></i> <span>Cuaca lokal</span></span>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <main>
+        <section class="hero">
+            <div class="container hero-grid">
+                <div class="hero-left">
+                    <div>
+                        <div class="eyebrow">
+                            <i class="fa-solid fa-qrcode"></i>
+                            Sistem Presensi Sekolah Berbasis Barcode & QR
+                        </div>
+
+                        <h1 class="hero-title">
+                            Absensi Sekolah Lebih <span class="gradient-text">Cepat, Akurat &amp; <span style="white-space: nowrap;">Real-Time</span></span>
+                        </h1>
+
+                        <p class="hero-desc">
+                            Kelola kehadiran siswa secara digital dengan pemindaian barcode/QR, absensi mandiri siswa, rekap otomatis per kelas, ekspor Excel, dan pengumuman terintegrasi.
+                        </p>
+
+                        <div class="hero-cta-group">
+                            @auth
+                                <a href="{{ route('home') }}" class="btn btn-primary btn-lg">
+                                    <i class="fa-solid fa-arrow-right"></i> Buka Dashboard
+                                </a>
+                            @else
+                                @if (Route::has('login'))
+                                    <a href="{{ route('login') }}" class="btn btn-primary btn-lg">
+                                        <i class="fa-solid fa-right-to-bracket"></i> Masuk Guru / Admin
+                                    </a>
+                                @endif
+                                @if (Route::has('register'))
+                                    <a href="{{ route('register') }}" class="btn btn-outline btn-lg">
+                                        <i class="fa-solid fa-user-plus"></i> Registrasi Akun
+                                    </a>
+                                @endif
+                            @endauth
+                        </div>
+
+                        <!-- Portal Cepat Siswa -->
+                        <div class="student-portal-box">
+                            <div class="student-portal-label">
+                                <span><i class="fa-solid fa-id-card"></i> Portal Cepat Siswa</span>
+                                <span style="color: var(--text-muted); font-weight: 500;">Cari NISN atau Nama</span>
+                            </div>
+                            <form class="student-portal-form" id="student-portal-form">
+                                <input
+                                    type="text"
+                                    id="nisn-input"
+                                    class="student-portal-input"
+                                    placeholder="Ketik NISN atau Nama Siswa..."
+                                    autocomplete="off"
+                                    required
+                                >
+                                <div class="student-portal-actions">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa-solid fa-qrcode"></i> Absensi Mandiri
+                                    </button>
+                                    <button type="button" id="btn-siswa-dashboard" class="btn btn-emerald">
+                                        <i class="fa-solid fa-chart-line"></i> Dashboard Siswa
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div id="student-search-list" class="student-search-list"></div>
+                            <div id="student-search-feedback" class="student-search-feedback {{ session('student_error') ? 'is-error' : '' }}">
+                                @if (session('student_error'))
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <span>{{ session('student_error') }}</span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <!-- Quote -->
+                        <div class="quote-card">
+                            <i class="fa-solid fa-quote-left"></i>
+                            <div>
+                                <div class="quote-text" id="dynamic-quote">Memuat kutipan inspiratif...</div>
+                                <span class="quote-author" id="dynamic-author"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Showcase -->
+                <div class="showcase-card">
+                    <div class="showcase-banner">
+                        <img src="{{ asset('images/bg_sekolah.png') }}" alt="Lingkungan Sekolah">
+                        <div class="showcase-banner-overlay">
+                            <span class="showcase-banner-tag">
+                                <i class="fa-solid fa-circle-check"></i> Sistem Aktif
+                            </span>
+                            <div class="showcase-banner-title">Monitoring Kehadiran Terintegrasi</div>
+                        </div>
+                    </div>
+
+                    <div class="scan-preview">
+                        <div class="qr-box">
+                            <i class="fa-solid fa-qrcode"></i>
+                            <span class="scan-line"></span>
+                        </div>
+                        <div class="scan-info">
+                            <h4>Pemindaian Barcode Instan</h4>
+                            <p>Arahkan kartu pelajar ke kamera atau scanner untuk mencatat jam masuk &amp; pulang secara otomatis.</p>
+                        </div>
+                    </div>
+
+                    <div class="mini-stats">
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">{{ $tahunAjaranAktif ?? 'Aktif' }}</span>
+                            <span class="mini-stat-label">Tahun Ajaran</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">{{ number_format($totalSiswa ?? 0) }}</span>
+                            <span class="mini-stat-label">Siswa Terdaftar</span>
+                        </div>
+                        <div class="mini-stat">
+                            <span class="mini-stat-value">{{ number_format($totalKelas ?? 0) }}</span>
+                            <span class="mini-stat-label">Kelas Aktif</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cara Kerja -->
+        <section class="section" id="cara-kerja">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Alur Penggunaan Singkat</h2>
+                    <p>Tiga langkah mudah mulai dari kartu pelajar hingga laporan kehadiran siap unduh.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <span class="step-num">1</span>
+                        <h3>Siapkan QR Code / NISN</h3>
+                        <p>Admin mencetak atau mengunduh QR Code masing-masing siswa, atau siswa cukup menggunakan NISN.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">2</span>
+                        <h3>Scan atau Absen Mandiri</h3>
+                        <p>Guru memindai QR melalui menu Scanner, atau siswa melakukan absensi mandiri serta pengajuan izin.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">3</span>
+                        <h3>Rekap &amp; Ekspor Otomatis</h3>
+                        <p>Data kehadiran langsung tercatat di dashboard kelas, siap diekspor ke Excel dan dikirim lewat pengumuman.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="section" id="fitur">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Dirancang untuk Efisiensi Sekolah</h2>
+                    <p>Semua kebutuhan pencatatan kehadiran siswa, pengumuman, dan pelaporan kelas dalam satu platform.</p>
+                </div>
+
+                <div class="features-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-barcode"></i></div>
+                        <h3>Scan &amp; Unduh QR Siswa</h3>
+                        <p>Pemindaian cepat lewat kamera perangkat maupun scanner, lengkap dengan unduhan QR Code per siswa.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+                        <h3>Absensi &amp; Dashboard Siswa</h3>
+                        <p>Siswa dapat langsung absen mandiri, mengajukan izin/sakit, dan memantau riwayatnya via NISN.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-file-excel"></i></div>
+                        <h3>Rekap Kelas &amp; Ekspor Excel</h3>
+                        <p>Laporan kehadiran harian maupun bulanan tersusun otomatis per kelas dan siap diunduh ke Excel.</p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-brands fa-telegram"></i></div>
+                        <h3>Pengumuman &amp; Notifikasi</h3>
+                        <p>Kirim informasi sekolah dan pengumuman penting ke pengguna serta integrasi notifikasi Telegram.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        @if (isset($pengumumanTerbaru) && $pengumumanTerbaru->isNotEmpty())
+            <section class="section" id="pengumuman">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>Pengumuman Terbaru</h2>
+                        <p>Informasi resmi terkini dari sekolah.</p>
+                    </div>
+
+                    <div class="announcements-grid">
+                        @foreach ($pengumumanTerbaru as $item)
+                            <article class="announcement-card">
+                                <div class="announcement-meta">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                    {{ $item->created_at ? $item->created_at->translatedFormat('d M Y') : 'Terbaru' }}
+                                </div>
+                                <h3>{{ $item->judul }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 140) }}</p>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
         @endif
-    </div>
+    </main>
 
-    <div class="real-time-info">
-        <span id="real-time-clock"></span>
-        <span id="real-time-location"></span>
-        <span id="real-time-weather"></span>
-    </div>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-copy">
+                &copy; {{ date('Y') }} {{ config('app.name', 'Sistem Absensi Sekolah') }}. Seluruh hak cipta dilindungi.
+            </div>
 
-    <div class="container">
-        <h1>Selamat Datang</h1>
-        <p>Di Sistem Absensi Sekolah Digital</p>
-        <p id="dynamic-quote"></p>
-    </div>
+            <nav class="footer-links" aria-label="Navigasi Footer">
+                <a href="#cara-kerja">Cara Kerja</a>
+                <a href="#fitur">Fitur</a>
+                @if (Route::has('login'))
+                    @auth
+                        <a href="{{ route('home') }}">Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}">Masuk</a>
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}">Daftar</a>
+                        @endif
+                    @endauth
+                @endif
+            </nav>
+        </div>
+    </footer>
 
-    <div class="social-links">
-        <a href="#" target="_blank" class="facebook" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-        <a href="#" target="_blank" class="linkedin" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-        <a href="#" target="_blank" class="instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-        <a href="#" target="_blank" class="youtube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-    </div>
-    
     <script>
         const quotes = [
             { quote: "Pendidikan adalah paspor masa depan.", author: "Malcolm X" },
-            { quote: "Belajar bukanlah persiapan untuk hidup, belajar adalah hidup itu sendiri.", author: "John Dewey" },
             { quote: "Semua orang adalah guru, setiap tempat adalah sekolah.", author: "Ki Hajar Dewantara" },
-            { quote: "Tujuan utama pendidikan bukanlah ilmu, melainkan tindakan.", author: "John Ruskin" },
-            { quote: "Pendidikan adalah senjata paling mematikan di dunia, karena dengan pendidikan Anda dapat mengubah dunia.", author: "Nelson Mandela" },
-            { quote: "Ilmu tanpa amal adalah omong kosong, amal tanpa ilmu adalah kesesatan.", author: "Imam Al-Ghazali" },
-            { quote: "Janganlah pernah berhenti belajar, karena hidup tak pernah berhenti mengajarkan.", author: "Anonim" },
-            { quote: "Tujuan dari pendidikan adalah untuk menggantikan pikiran kosong dengan pikiran terbuka.", author: "Malcolm Forbes" },
+            { quote: "Pendidikan adalah senjata paling ampuh untuk mengubah dunia.", author: "Nelson Mandela" },
             { quote: "Pendidikan adalah jembatan emas menuju masa depan.", author: "Soekarno" },
-            { quote: "Jika kamu tidak mengejar apa yang kamu inginkan, kamu tidak akan pernah mendapatkannya.", author: "Nora Roberts" },
-            { quote: "Belajar adalah proses tak berujung, karena dunia tak pernah berhenti berputar.", author: "Albert Einstein" },
-            { quote: "Kegagalan adalah guru yang paling berharga.", author: "Robert Kiyosaki" },
             { quote: "Pendidikan bukan sekadar mengisi wadah, tetapi menyalakan api.", author: "William Butler Yeats" },
-            { quote: "Hidup adalah 10% apa yang terjadi pada kita dan 90% bagaimana kita meresponnya.", author: "Charles R. Swindoll" },
-            { quote: "Masa depan adalah milik mereka yang percaya pada keindahan mimpi mereka.", author: "Eleanor Roosevelt" }
+            { quote: "Janganlah pernah berhenti belajar, karena hidup tak pernah berhenti mengajarkan.", author: "Anonim" }
         ];
 
         const weatherApiKey = 'a8d9c0dc0485944b1b3a3faf28aea7b9';
 
-        function updateClockAndTheme() {
-            const now = new Date();
-            const hour = now.getHours();
-            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
-            const formattedDate = now.toLocaleDateString('id-ID', dateOptions);
-            const formattedTime = now.toLocaleTimeString('id-ID', timeOptions).replace(/\./g, ':');
-
-            let themeClass = 'theme-siang';
-            let clockIcon = 'fa-solid fa-sun';
-            let particleColor = '#333';
-
-            if (hour >= 6 && hour < 18) {
-                themeClass = 'theme-siang';
-                clockIcon = 'fa-solid fa-sun';
-                particleColor = '#333';
-            } else {
-                themeClass = 'theme-malam';
-                clockIcon = 'fa-solid fa-moon';
-                particleColor = '#fff';
-            }
-
-            document.body.className = themeClass;
-            document.getElementById('real-time-clock').innerHTML = `<i class="${clockIcon}"></i>${formattedDate} | ${formattedTime}`;
-
-            const particlesContainer = document.getElementById('tsparticles');
-            if (particlesContainer.tsParticles) {
-                particlesContainer.tsParticles.options.particles.color.value = particleColor;
-                particlesContainer.tsParticles.refresh();
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const icon = document.getElementById('theme-icon');
+            if (icon) {
+                icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
             }
         }
 
-        async function getWeather(lat, lon) {
-            if (!weatherApiKey) {
-                document.getElementById('real-time-weather').innerHTML = '<i class="fa-solid fa-cloud-sun"></i>Cuaca: API Key tidak ada.';
+        function initTheme() {
+            const saved = localStorage.getItem('welcome_theme');
+            if (saved === 'dark' || saved === 'light') {
+                applyTheme(saved);
                 return;
             }
-            try {
-                const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&lang=id&appid=${weatherApiKey}`);
-                const data = await response.json();
+            applyTheme('light');
+        }
 
-                if (data.cod !== 200) {
-                    console.error('Error fetching weather data:', data.message);
-                    document.getElementById('real-time-weather').innerHTML = '<i class="fa-solid fa-cloud-sun-rain"></i>Cuaca: Gagal mengambil data';
-                    return;
-                }
-                
-                if (data.weather && data.weather.length > 0) {
+        function updateClock() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+            const timeStr = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).replace(/\./g, ':');
+
+            const dateEl = document.getElementById('real-time-date');
+            const clockEl = document.getElementById('real-time-clock');
+            const mobileClockEl = document.getElementById('mobile-clock');
+            if (dateEl) dateEl.textContent = dateStr;
+            if (clockEl) clockEl.textContent = timeStr;
+            if (mobileClockEl) mobileClockEl.textContent = `${dateStr} • ${timeStr}`;
+        }
+
+        function setWeatherHTML(html) {
+            const weatherEl = document.getElementById('real-time-weather');
+            const mobileWeatherEl = document.getElementById('mobile-weather');
+            if (weatherEl) weatherEl.innerHTML = html;
+            if (mobileWeatherEl) mobileWeatherEl.innerHTML = html;
+        }
+
+        async function loadWeather(lat, lon) {
+            if (!weatherApiKey) return;
+
+            try {
+                const res = await fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&lang=id&appid=${weatherApiKey}`);
+                const data = await res.json();
+                if (data.cod === 200 && data.weather && data.weather.length > 0) {
                     const temp = Math.round(data.main.temp);
                     const desc = data.weather[0].description;
-                    const iconCode = data.weather[0].icon;
-                    const weatherIconUrl = `https://openweathermap.org/img/wn/${iconCode}.png`;
-                    
-                    document.getElementById('real-time-weather').innerHTML = `<img src="${weatherIconUrl}" alt="${desc}" onerror="this.src='https://openweathermap.org/img/wn/01d.png';">Cuaca: ${temp}°C, ${desc}`;
+                    const city = data.name ? `${data.name} • ` : '';
+                    const iconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}.png`;
+                    setWeatherHTML(`<img src="${iconUrl}" alt="${desc}"><span>${city}${temp}°C, ${desc}</span>`);
+                } else {
+                    setWeatherHTML(`<i class="fa-solid fa-cloud-sun"></i><span>Cuaca lokal</span>`);
                 }
-            } catch (error) {
-                console.error('Network or parsing error:', error);
-                document.getElementById('real-time-weather').innerHTML = '<i class="fa-solid fa-cloud-sun-rain"></i>Cuaca: Gagal mengambil data';
+            } catch {
+                setWeatherHTML(`<i class="fa-solid fa-cloud-sun"></i><span>Cuaca lokal</span>`);
             }
         }
 
-        function getLocation() {
-            document.getElementById('real-time-location').innerHTML = '<i class="fa-solid fa-location-dot"></i>Mencari lokasi...';
-            document.getElementById('real-time-weather').innerHTML = '<i class="fa-solid fa-cloud-sun"></i>Cuaca: Memuat...';
-            
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        const lat = position.coords.latitude;
-                        const lon = position.coords.longitude;
-                        document.getElementById('real-time-location').innerHTML = `<i class="fa-solid fa-location-dot"></i>Lokasi: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-                        getWeather(lat, lon);
-                    },
-                    (error) => {
-                        console.error('Geolocation Error:', error);
-                        document.getElementById('real-time-location').innerHTML = '<i class="fa-solid fa-location-dot"></i>Lokasi tidak dapat diakses.';
-                        document.getElementById('real-time-weather').innerHTML = '<i class="fa-solid fa-cloud-sun-rain"></i>Cuaca: Gagal mendapatkan lokasi.';
-                    }
-                );
-            } else {
-                document.getElementById('real-time-location').innerHTML = '<i class="fa-solid fa-location-dot"></i>Geolocation tidak didukung.';
-                document.getElementById('real-time-weather').innerHTML = '<i class="fa-solid fa-cloud-sun-rain"></i>Cuaca: Gagal mendapatkan lokasi.';
+        function initWeather() {
+            if (!navigator.geolocation) {
+                setWeatherHTML(`<i class="fa-solid fa-location-dot"></i><span>Indonesia</span>`);
+                return;
             }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => loadWeather(pos.coords.latitude, pos.coords.longitude),
+                () => setWeatherHTML(`<i class="fa-solid fa-cloud-sun"></i><span>Cuaca lokal</span>`),
+                { timeout: 6000 }
+            );
         }
 
         function setRandomQuote() {
-            const randomIndex = Math.floor(Math.random() * quotes.length);
-            const randomQuote = quotes[randomIndex];
-            document.getElementById('dynamic-quote').textContent = `"${randomQuote.quote}" - ${randomQuote.author}`;
+            const item = quotes[Math.floor(Math.random() * quotes.length)];
+            const qEl = document.getElementById('dynamic-quote');
+            const aEl = document.getElementById('dynamic-author');
+            if (qEl) qEl.textContent = `"${item.quote}"`;
+            if (aEl) aEl.textContent = `— ${item.author}`;
         }
 
-        window.addEventListener('load', () => {
-            const preloader = document.getElementById('preloader');
-            preloader.classList.add('loaded');
-        });
-
         document.addEventListener('DOMContentLoaded', () => {
-            updateClockAndTheme();
-            setInterval(updateClockAndTheme, 1000);
-            getLocation();
+            initTheme();
+            updateClock();
+            setInterval(updateClock, 1000);
+            initWeather();
             setRandomQuote();
 
-            tsParticles.load('tsparticles', {
-                particles: {
-                    number: { value: 50 },
-                    color: { value: '#333' },
-                    shape: { type: 'circle' },
-                    opacity: { value: 0.6 },
-                    size: { value: 3 },
-                    links: { enable: true, distance: 150, color: '#999', opacity: 0.4, width: 1 },
-                    move: { enable: true, speed: 1.5, direction: 'none', random: true, straight: false, out_mode: 'out', bounce: false }
+            const toggleBtn = document.getElementById('theme-toggle');
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    const current = document.documentElement.getAttribute('data-theme');
+                    const next = current === 'dark' ? 'light' : 'dark';
+                    localStorage.setItem('welcome_theme', next);
+                    applyTheme(next);
+                });
+            }
+
+            const nisnInput = document.getElementById('nisn-input');
+            const portalForm = document.getElementById('student-portal-form');
+            const btnDashboard = document.getElementById('btn-siswa-dashboard');
+            const searchList = document.getElementById('student-search-list');
+            const searchFeedback = document.getElementById('student-search-feedback');
+            let searchTimer = null;
+
+            function showStudentError(msg) {
+                if (!searchFeedback) return;
+                searchFeedback.className = 'student-search-feedback is-error';
+                searchFeedback.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>${msg}</span>`;
+            }
+
+            function clearStudentFeedback() {
+                if (searchFeedback) {
+                    searchFeedback.className = 'student-search-feedback';
+                    searchFeedback.innerHTML = '';
                 }
-            });
+            }
+
+            function renderStudentList(items) {
+                if (!searchList) return;
+                if (!items || items.length === 0) {
+                    searchList.classList.remove('is-open');
+                    searchList.innerHTML = '';
+                    return;
+                }
+                searchList.innerHTML = items.map(item => `
+                    <div class="student-search-item">
+                        <div class="student-search-meta">
+                            <strong>${item.nama}</strong>
+                            <span>NISN: ${item.nisn} &bull; Kelas: ${item.kelas}</span>
+                        </div>
+                        <div class="student-search-btns">
+                            <a href="/absensi-mandiri/${encodeURIComponent(item.nisn)}" class="btn btn-primary btn-xs">Absen</a>
+                            <a href="/siswa-dashboard/${encodeURIComponent(item.nisn)}" class="btn btn-emerald btn-xs">Dashboard</a>
+                        </div>
+                    </div>
+                `).join('');
+                searchList.classList.add('is-open');
+            }
+
+            async function searchStudents(query) {
+                const res = await fetch(`/cari-siswa?q=${encodeURIComponent(query)}`);
+                if (!res.ok) return [];
+                return await res.json();
+            }
+
+            async function handleStudentNavigation(targetType) {
+                const query = nisnInput ? nisnInput.value.trim() : '';
+                if (!query) {
+                    if (nisnInput) {
+                        nisnInput.focus();
+                        nisnInput.reportValidity();
+                    }
+                    return;
+                }
+
+                clearStudentFeedback();
+
+                try {
+                    const results = await searchStudents(query);
+                    if (results.length === 0) {
+                        renderStudentList([]);
+                        showStudentError(`Siswa dengan NISN atau nama "${query}" tidak ditemukan.`);
+                        return;
+                    }
+
+                    const exactNisn = results.find(r => r.nisn === query);
+                    if (results.length === 1 || exactNisn) {
+                        const chosen = exactNisn || results[0];
+                        const prefix = targetType === 'dashboard' ? '/siswa-dashboard/' : '/absensi-mandiri/';
+                        window.location.href = prefix + encodeURIComponent(chosen.nisn);
+                        return;
+                    }
+
+                    renderStudentList(results);
+                } catch {
+                    showStudentError('Gagal mencari data siswa. Silakan coba lagi.');
+                }
+            }
+
+            if (nisnInput) {
+                nisnInput.addEventListener('input', () => {
+                    clearStudentFeedback();
+                    clearTimeout(searchTimer);
+                    const q = nisnInput.value.trim();
+                    if (q.length < 2) {
+                        renderStudentList([]);
+                        return;
+                    }
+                    searchTimer = setTimeout(async () => {
+                        try {
+                            const results = await searchStudents(q);
+                            renderStudentList(results);
+                        } catch {
+                            renderStudentList([]);
+                        }
+                    }, 250);
+                });
+            }
+
+            if (portalForm) {
+                portalForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    handleStudentNavigation('mandiri');
+                });
+            }
+
+            if (btnDashboard) {
+                btnDashboard.addEventListener('click', () => {
+                    handleStudentNavigation('dashboard');
+                });
+            }
         });
     </script>
 </body>

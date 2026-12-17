@@ -8,312 +8,494 @@
 
     <title>@yield('title', config('app.name', 'Laravel'))</title>
 
-    {{-- Pindahkan semua link CSS dan script yang diperlukan di luar blok @auth --}}
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    
+    @yield('head')
+
     <style>
-        /* Gaya dasar */
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #f3f4f6;
-            color: #2c3e50;
+        :root {
+            --sidebar-width: 264px;
+            --sidebar-collapsed-width: 78px;
         }
-        
-        /* Sidebar dan Konten Utama - Transisi lebih halus */
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f4f8fc;
+            color: #0f172a;
+        }
+
+        /* Sidebar Cerah & Modern */
         .sidebar {
-            width: 280px; /* Lebar yang lebih proporsional */
-            transform: translateX(0);
-            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-            background-color: #1f2937;
-            color: #d1d5db;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 32%, #ffffff 100%);
+            color: #475569;
             z-index: 50;
             display: flex;
             flex-direction: column;
+            overflow-x: hidden;
             overflow-y: auto;
-            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.2);
+            border-right: 1px solid #e2e8f0;
+            box-shadow: 4px 0 24px rgba(14, 165, 233, 0.06);
+            transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1), transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
         }
-        .sidebar::-webkit-scrollbar { width: 8px; }
-        .sidebar::-webkit-scrollbar-thumb { background-color: #4b5563; border-radius: 4px; }
-        .sidebar::-webkit-scrollbar-track { background-color: #374151; }
-        .sidebar.closed { transform: translateX(-100%); }
-        .main-content {
-            margin-left: 280px;
-            transition: margin-left 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-            background-color: #ffffff;
+
+        .sidebar::-webkit-scrollbar { width: 5px; }
+        .sidebar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 999px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+
+        .sidebar-brand {
+            height: 68px;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #e0f2fe;
+            flex-shrink: 0;
+            text-decoration: none;
         }
-        .main-content.full-width { margin-left: 0; }
-        
-        /* Gaya untuk tautan navigasi - Profesional dan interaktif */
-        .nav-link {
-            padding: 16px 20px;
+
+        .sidebar-brand-icon {
+            width: 38px;
+            height: 38px;
             border-radius: 12px;
-            font-weight: 500;
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
+        }
+
+        .sidebar-brand-text {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+            opacity: 1;
+            transition: opacity 0.2s ease, width 0.2s ease;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            transition: margin-left 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #f4f8fc;
+            min-width: 0;
+        }
+
+        /* Top Header Cerah */
+        .top-header {
+            height: 68px;
+            background: linear-gradient(90deg, rgba(224, 242, 254, 0.92) 0%, rgba(236, 254, 255, 0.92) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 4px 18px rgba(14, 165, 233, 0.06);
+        }
+
+        /* Collapsed State (Desktop: icon-only rail) */
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .main-content.sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar.collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 0;
+        }
+
+        .sidebar.collapsed .sidebar-brand-text,
+        .sidebar.collapsed .nav-label,
+        .sidebar.collapsed .nav-chevron,
+        .sidebar.collapsed .nav-section-title {
+            opacity: 0;
+            width: 0;
+            overflow: hidden;
+            pointer-events: none;
+            margin: 0;
+            padding: 0;
+            height: 0;
+        }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .sidebar.collapsed .nav-link-inner {
+            justify-content: center;
+            gap: 0;
+        }
+
+        .sidebar.collapsed .submenu {
+            max-height: 0 !important;
+            opacity: 0 !important;
+            margin: 0 !important;
+        }
+
+        /* Nav Section Title */
+        .nav-section-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #94a3b8;
+            padding: 10px 14px 4px;
+            white-space: nowrap;
+            transition: opacity 0.2s ease, height 0.2s ease;
+        }
+
+        /* Nav Links */
+        .nav-link {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #475569;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
             cursor: pointer;
             position: relative;
+            text-decoration: none;
+            border: none;
+            background: transparent;
         }
+
+        .nav-link-inner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .nav-link i.nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+            transition: color 0.2s ease;
+        }
+
+        .nav-label {
+            white-space: nowrap;
+            transition: opacity 0.2s ease;
+        }
+
+        .nav-chevron {
+            font-size: 0.72rem;
+            transition: transform 0.28s ease, opacity 0.2s ease;
+            flex-shrink: 0;
+        }
+
         .nav-link:not(.active):hover {
-            background-color: #374151;
-            color: #e5e7eb;
-            transform: translateX(5px);
+            background-color: #e0f2fe;
+            color: #0284c7;
         }
-        .nav-link i {
-            transition: color 0.3s ease;
-        }
+
         .nav-link.active {
-            background: linear-gradient(90deg, rgba(99,102,241,0.2) 0%, rgba(99,102,241,0) 100%);
-            color: #6366f1;
-            font-weight: 600;
-        }
-        .nav-link.active i { color: #6366f1; }
-        .nav-link::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 50%;
-            width: 4px;
-            height: 80%;
-            background-color: #6366f1;
-            border-radius: 0 4px 4px 0;
-            transition: transform 0.3s ease-in-out;
-            transform: translateY(-50%) scaleY(0);
-        }
-        .nav-link.active::before, .nav-link:hover::before {
-            transform: translateY(-50%) scaleY(1);
+            background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.28);
         }
 
-        .submenu-link {
-            padding: 12px 20px 12px 52px;
-            display: block;
-            border-radius: 8px;
-            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            color: #a0aec0;
-            position: relative;
-            font-weight: 400;
+        .nav-link.active i.nav-icon,
+        .nav-link.active .nav-chevron {
+            color: #ffffff;
         }
-        .submenu-link:not(.active):hover {
-            background-color: #374151;
-            color: #e5e7eb;
-        }
-        .submenu-link.active {
-            background-color: #4b5563;
-            color: #6366f1;
-            font-weight: 600;
-        }
-        .submenu-link::before {
-            content: '';
-            position: absolute;
-            left: 34px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 6px;
-            height: 6px;
-            background-color: #4b5563;
-            border-radius: 50%;
-        }
-        .submenu-link.active::before { background-color: #6366f1; }
-        
-        /* Animasi ikon panah */
-        .rotated { transform: rotate(180deg); transition: transform 0.3s ease-in-out; }
-        
-        /* Animasi ikon hamburger */
-        .hamburger-icon {
-            display: flex; flex-direction: column; justify-content: space-between;
-            width: 24px; height: 20px; cursor: pointer;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .hamburger-icon span {
-            display: block; height: 2px; background: #4a5568; border-radius: 2px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .hamburger-icon.open span:nth-child(1) { transform: rotate(-45deg) translate(-5px, 6px); }
-        .hamburger-icon.open span:nth-child(2) { opacity: 0; }
-        .hamburger-icon.open span:nth-child(3) { transform: rotate(45deg) translate(-5px, -6px); }
 
-        /* Overlay untuk mobile */
-        #overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.5); z-index: 49;
-            display: none; opacity: 0;
-            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        #overlay.visible { display: block; opacity: 1; }
-        
-        /* Dropdown menu user */
-        .dropdown-menu {
-            opacity: 0; transform: translateY(-10px);
-            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
-            pointer-events: none;
-        }
-        .dropdown-menu.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
-
-        /* Animasi submenu yang profesional */
+        /* Submenu tanpa titik sama sekali */
         .submenu {
             max-height: 0;
             opacity: 0;
             overflow: hidden;
-            transition: all 0.4s ease-in-out; /* Transisi lebih halus */
+            transition: max-height 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
         }
+
         .submenu.active {
-            max-height: 500px;
+            max-height: 400px;
             opacity: 1;
         }
 
-        /* Responsif */
+        .submenu-link {
+            padding: 9px 14px 9px 44px;
+            display: block;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .submenu-link:not(.active):hover {
+            background-color: #f0f9ff;
+            color: #0284c7;
+        }
+
+        .submenu-link.active {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            font-weight: 700;
+        }
+
+        .rotated { transform: rotate(180deg); }
+
+        /* Modern Hamburger / Sidebar Toggle */
+        .sidebar-toggle-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: #ffffff;
+            color: #0284c7;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.1);
+            transition: all 0.22s ease;
+        }
+
+        .sidebar-toggle-btn:hover {
+            background: #0ea5e9;
+            color: #ffffff;
+            border-color: #0ea5e9;
+            transform: translateY(-1px);
+        }
+
+        .sidebar-toggle-btn i {
+            font-size: 1.05rem;
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-toggle-btn.is-collapsed i {
+            transform: rotate(180deg);
+        }
+
+        /* Overlay for mobile */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(2px);
+            z-index: 49;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #overlay.visible { display: block; opacity: 1; }
+
+        /* Dropdown menu user */
+        .dropdown-menu {
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+        .dropdown-menu.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        /* Mobile Responsive */
         @media (max-width: 768px) {
-            .sidebar { position: fixed; height: 100vh; transform: translateX(-100%); }
-            .sidebar.opened { transform: translateX(0); }
-            .main-content { margin-left: 0; }
+            .sidebar {
+                position: fixed;
+                width: var(--sidebar-width) !important;
+                height: 100vh;
+                transform: translateX(-100%);
+            }
+            .sidebar.opened {
+                transform: translateX(0);
+            }
+            .main-content,
+            .main-content.sidebar-collapsed {
+                margin-left: 0 !important;
+            }
         }
     </style>
 </head>
 <body class="font-sans antialiased">
-    
-    {{-- Pisahkan layout menjadi dua bagian: untuk pengguna yang sudah login dan belum --}}
+
     @auth
     <div class="min-h-screen flex">
-        
-        <aside id="sidebar" class="sidebar fixed z-50 h-screen overflow-hidden">
-            <div class="p-6 border-b border-gray-700 flex items-center justify-between">
-                <a href="{{ route('dashboard') }}" class="text-xl font-bold text-gray-100">
+
+        <aside id="sidebar" class="sidebar fixed z-50 h-screen">
+            <a href="{{ route('dashboard') }}" class="sidebar-brand" title="Dashboard">
+                <div class="sidebar-brand-icon">
+                    <i class="fas fa-qrcode"></i>
+                </div>
+                <span class="sidebar-brand-text">
                     @if(isset($settings['nama_sekolah']))
                         {{ $settings['nama_sekolah'] }}
                     @else
-                        SISWA ABSEN
+                        ABSENSI SEKOLAH
                     @endif
-                </a>
-            </div>
-            <nav class="flex-1 mt-4 p-4 space-y-2">
-                <ul class="space-y-2">
-                    @if(Auth::user()->role === 'admin' || Auth::user()->role === 'guru')
+                </span>
+            </a>
+
+            <nav class="flex-1 px-3 py-4 space-y-1.5">
+                <div class="nav-section-title">Menu Utama</div>
+                <ul class="space-y-1">
+                    @php
+                        $u = Auth::user();
+                        $hasMasterMenu = $u->hasMenuAccess('siswa') || $u->hasMenuAccess('wali_kelas') || $u->hasMenuAccess('kelas') || $u->hasMenuAccess('tahun_ajaran') || $u->hasMenuAccess('absen_kelas');
+                    @endphp
+
+                    @if($u->hasMenuAccess('dashboard'))
                         <li>
-                            <button class="nav-link w-full text-left flex items-center justify-between {{ is_parent_active(['dashboard']) }}" onclick="toggleSubMenu('utama-submenu', this)">
-                                <span class="flex items-center flex-1">
-                                    <i class="fas fa-home mr-4 text-lg"></i>
-                                    <span>UTAMA</span>
+                            <button type="button" class="nav-link {{ is_parent_active(['dashboard']) }}" title="Dashboard" onclick="toggleSubMenu('utama-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-house nav-icon"></i>
+                                    <span class="nav-label">Utama</span>
                                 </span>
-                                <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
                             </button>
-                            <ul id="utama-submenu" class="submenu mt-2 space-y-1 ml-6">
+                            <ul id="utama-submenu" class="submenu mt-1 space-y-1">
                                 <li><a href="{{ route('dashboard') }}" class="submenu-link {{ is_active('dashboard') }}">Dashboard</a></li>
                             </ul>
                         </li>
                     @endif
-                    
-                    @if(Auth::user()->role === 'admin' || Auth::user()->role === 'guru')
+
+                    @if($u->hasMenuAccess('absensi_qr'))
                         <li>
-                            <a href="{{ route('absensi-qr.scanner') }}" class="nav-link w-full text-left flex items-center {{ is_active('absensi-qr.scanner') }}">
-                                <i class="fas fa-qrcode mr-4 text-lg"></i>
-                                <span>ABSEN QR</span>
+                            <a href="{{ route('absensi-qr.scanner') }}" class="nav-link {{ is_active('absensi-qr.scanner') }}" title="Absen QR">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-qrcode nav-icon"></i>
+                                    <span class="nav-label">Absen QR</span>
+                                </span>
                             </a>
                         </li>
                     @endif
-                    
-                    @if(Auth::user()->role === 'admin' || Auth::user()->role === 'guru')
+
+                    @if($u->hasMenuAccess('kehadiran') || $u->hasMenuAccess('rekap_absensi'))
                         <li>
-                            <button class="nav-link w-full text-left flex items-center justify-between {{ is_parent_active(['kehadiran', 'rekap-absensi']) }}" onclick="toggleSubMenu('rekap-submenu', this)">
-                                <span class="flex items-center flex-1">
-                                    <i class="fas fa-chart-bar mr-4 text-lg"></i>
-                                    <span>REKAP</span>
+                            <button type="button" class="nav-link {{ is_parent_active(['kehadiran', 'rekap-absensi']) }}" title="Rekap Absensi" onclick="toggleSubMenu('rekap-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-chart-pie nav-icon"></i>
+                                    <span class="nav-label">Rekap</span>
                                 </span>
-                                <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
                             </button>
-                            <ul id="rekap-submenu" class="submenu mt-2 space-y-1 ml-6">
-                                <li><a href="{{ route('kehadiran') }}" class="submenu-link {{ is_active('kehadiran') }}">Kehadiran</a></li>
-                                <li><a href="{{ route('rekap-absensi') }}" class="submenu-link {{ is_active('rekap-absensi') }}">Rekap Absensi</a></li>
+                            <ul id="rekap-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('kehadiran'))
+                                    <li><a href="{{ route('kehadiran') }}" class="submenu-link {{ is_active('kehadiran') }}">Kehadiran</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('rekap_absensi'))
+                                    <li><a href="{{ route('rekap-absensi') }}" class="submenu-link {{ is_active('rekap-absensi') }}">Rekap Absensi</a></li>
+                                @endif
                             </ul>
                         </li>
                     @endif
 
-                    @if(Auth::user()->role === 'admin')
+                    @if($hasMasterMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
+                        <div class="nav-section-title pt-3">Manajemen Data</div>
+                    @endif
+
+                    @if($hasMasterMenu)
                         <li>
-                            <button class="nav-link w-full text-left flex items-center justify-between {{ is_parent_active(['siswa', 'wali-kelas', 'kelas', 'tahun-ajaran', 'absen-kelas']) }}" onclick="toggleSubMenu('master-submenu', this)">
-                                <span class="flex items-center flex-1">
-                                    <i class="fas fa-database mr-4 text-lg"></i>
-                                    <span>MASTER</span>
+                            <button type="button" class="nav-link {{ is_parent_active(['siswa', 'wali-kelas', 'kelas', 'tahun-ajaran', 'absen-kelas']) }}" title="Data Master" onclick="toggleSubMenu('master-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-layer-group nav-icon"></i>
+                                    <span class="nav-label">Master</span>
                                 </span>
-                                <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
                             </button>
-                            <ul id="master-submenu" class="submenu mt-2 space-y-1 ml-6">
-                                <li><a href="{{ route('siswa.index') }}" class="submenu-link {{ is_active('siswa.index') }}">Siswa</a></li>
-                                <li><a href="{{ route('wali-kelas.index') }}" class="submenu-link {{ is_active('wali-kelas.index') }}">Wali Kelas</a></li>
-                                <li><a href="{{ route('kelas.index') }}" class="submenu-link {{ is_active('kelas.index') }}">Kelas</a></li>
-                                <li><a href="{{ route('tahun-ajaran.index') }}" class="submenu-link {{ is_active('tahun-ajaran.index') }}">Tahun Ajaran</a></li>
-                                <li><a href="{{ route('absen-kelas.index') }}" class="submenu-link {{ is_active('absen-kelas.index') }}">Absen Kelas</a></li>
+                            <ul id="master-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('siswa'))
+                                    <li><a href="{{ route('siswa.index') }}" class="submenu-link {{ is_active('siswa.index') }}">Siswa</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('wali_kelas'))
+                                    <li><a href="{{ route('wali-kelas.index') }}" class="submenu-link {{ is_active('wali-kelas.index') }}">Wali Kelas</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('kelas'))
+                                    <li><a href="{{ route('kelas.index') }}" class="submenu-link {{ is_active('kelas.index') }}">Kelas</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('tahun_ajaran'))
+                                    <li><a href="{{ route('tahun-ajaran.index') }}" class="submenu-link {{ is_active('tahun-ajaran.index') }}">Tahun Ajaran</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('absen_kelas'))
+                                    <li><a href="{{ route('absen-kelas.index') }}" class="submenu-link {{ is_active('absen-kelas.index') }}">Absen Kelas</a></li>
+                                @endif
                             </ul>
                         </li>
                     @endif
 
-                    @if(Auth::user()->role === 'admin')
-                        <li>
-                            <button class="nav-link w-full text-left flex items-center justify-between {{ is_parent_active(['users', 'pengaturan-umum', 'pengumuman', 'profil']) }}" onclick="toggleSubMenu('pengaturan-submenu', this)">
-                                <span class="flex items-center flex-1">
-                                    <i class="fas fa-cogs mr-4 text-lg"></i>
-                                    <span>PENGATURAN</span>
-                                </span>
-                                <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
-                            </button>
-                            <ul id="pengaturan-submenu" class="submenu mt-2 space-y-1 ml-6">
+                    <li>
+                        <button type="button" class="nav-link {{ is_parent_active(['users', 'pengaturan-umum', 'pengumuman', 'profil']) }}" title="Pengaturan" onclick="toggleSubMenu('pengaturan-submenu', this)">
+                            <span class="nav-link-inner">
+                                <i class="fas fa-sliders nav-icon"></i>
+                                <span class="nav-label">Pengaturan</span>
+                            </span>
+                            <i class="fas fa-chevron-down nav-chevron"></i>
+                        </button>
+                        <ul id="pengaturan-submenu" class="submenu mt-1 space-y-1">
+                            @if($u->role === 'admin')
                                 <li><a href="{{ route('users.index') }}" class="submenu-link {{ is_active('users.index') }}">Kelola User</a></li>
                                 <li><a href="{{ route('pengaturan-umum') }}" class="submenu-link {{ is_active('pengaturan-umum') }}">Pengaturan Umum</a></li>
+                            @endif
+                            @if($u->hasMenuAccess('pengumuman'))
                                 <li><a href="{{ route('pengumuman.index') }}" class="submenu-link {{ is_active('pengumuman.index') }}">Pengumuman</a></li>
-                                <li><a href="{{ route('profil') }}" class="submenu-link {{ is_active('profil') }}">Profil</a></li>
-                            </ul>
-                        </li>
-                    @endif
+                            @endif
+                            <li><a href="{{ route('profil') }}" class="submenu-link {{ is_active('profil') }}">Profil</a></li>
+                        </ul>
+                    </li>
                 </ul>
             </nav>
-            
-            <div class="mt-auto p-4 border-t border-gray-700">
+
+            <div class="mt-auto p-3 border-t border-slate-100">
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="nav-link w-full text-left">
-                        <i class="fas fa-sign-out-alt mr-4 text-lg"></i>
-                        <span>Logout</span>
+                    <button type="submit" class="nav-link text-rose-600 hover:bg-rose-50 hover:text-rose-700" title="Logout">
+                        <span class="nav-link-inner">
+                            <i class="fas fa-right-from-bracket nav-icon"></i>
+                            <span class="nav-label">Logout</span>
+                        </span>
                     </button>
                 </form>
             </div>
         </aside>
 
-        <div id="main-content" class="main-content flex-1 flex flex-col h-screen">
-            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 sticky top-0 z-40 shadow-sm">
-                <button id="toggle-sidebar" class="focus:outline-none p-2">
-                    <div id="hamburger-icon" class="hamburger-icon">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                </button>
-                
+        <div id="main-content" class="main-content flex-1 flex flex-col min-h-screen">
+            <header class="top-header flex items-center justify-between px-6 sticky top-0 z-40">
+                <div class="flex items-center gap-3">
+                    <button id="toggle-sidebar" type="button" class="sidebar-toggle-btn focus:outline-none" aria-label="Buka/Tutup Sidebar" title="Buka / Tutup Sidebar">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                </div>
+
                 <div class="relative">
-                    <button id="user-menu-button" class="flex items-center space-x-2 text-gray-800 font-medium focus:outline-none">
-                        <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">
-                            <i class="fas fa-user-circle text-xl"></i>
+                    <button id="user-menu-button" type="button" class="flex items-center gap-2.5 bg-white/80 hover:bg-white text-slate-700 font-semibold text-sm border border-sky-200/80 px-3 py-1.5 rounded-xl shadow-sm transition focus:outline-none">
+                        <div class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center text-xs font-bold">
+                            {{ strtoupper(substr(Auth::user()?->name ?? 'A', 0, 1)) }}
                         </div>
                         <span>{{ Auth::user()?->name }}</span>
-                        <i class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                        <i class="fas fa-chevron-down text-[11px] text-slate-400 transition-transform duration-300"></i>
                     </button>
-                    
-                    <div id="user-dropdown-menu" class="dropdown-menu absolute right-0 mt-3 w-48 bg-white rounded-md shadow-lg py-1 border border-gray-200 z-50">
-                        <a href="{{ route('profil') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            <i class="fas fa-user mr-2"></i> Profil
+
+                    <div id="user-dropdown-menu" class="dropdown-menu absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg py-1.5 border border-slate-200 z-50">
+                        <a href="{{ route('profil') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+                            <i class="fas fa-user mr-2 text-sky-500"></i> Profil
                         </a>
-                        <a href="{{ route('pengaturan-umum') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                            <i class="fas fa-cogs mr-2"></i> Pengaturan
+                        <a href="{{ route('pengaturan-umum') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700">
+                            <i class="fas fa-sliders mr-2 text-sky-500"></i> Pengaturan
                         </a>
-                        <div class="border-t border-gray-200 my-1"></div>
+                        <div class="border-t border-slate-100 my-1"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                            <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-rose-600 hover:bg-rose-50">
+                                <i class="fas fa-right-from-bracket mr-2"></i> Logout
                             </button>
                         </form>
                     </div>
@@ -326,37 +508,47 @@
         </div>
     </div>
     @else
-    {{-- Layout sederhana untuk pengguna yang belum login (halaman login, register, reset password) --}}
     <main class="min-h-screen flex items-center justify-center bg-gray-100">
         <div class="w-full max-w-md px-4">
-             @yield('content')
+            @yield('content')
         </div>
     </main>
     @endauth
-    
+
     <div id="overlay"></div>
 
     <script>
-        // Logika JavaScript hanya dijalankan jika pengguna sudah terautentikasi
         @auth
         function toggleSubMenu(id, button) {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('main-content');
+            const toggleButton = document.getElementById('toggle-sidebar');
+
+            if (sidebar.classList.contains('collapsed') && window.innerWidth > 768) {
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+                toggleButton.classList.remove('is-collapsed');
+                localStorage.setItem('sidebar_collapsed', 'false');
+            }
+
             const submenu = document.getElementById(id);
             const icon = button.querySelector('.fa-chevron-down');
             const isActive = submenu.classList.contains('active');
-            
+
             document.querySelectorAll('.submenu.active').forEach(sm => {
                 const parentButton = sm.previousElementSibling;
                 sm.classList.remove('active');
                 if (parentButton) {
                     parentButton.classList.remove('active');
-                    parentButton.querySelector('.fa-chevron-down').classList.remove('rotated');
+                    const chev = parentButton.querySelector('.fa-chevron-down');
+                    if (chev) chev.classList.remove('rotated');
                 }
             });
 
             if (!isActive) {
                 submenu.classList.add('active');
                 button.classList.add('active');
-                icon.classList.add('rotated');
+                if (icon) icon.classList.add('rotated');
             }
         }
 
@@ -364,11 +556,16 @@
             const sidebar = document.getElementById('sidebar');
             const mainContent = document.getElementById('main-content');
             const toggleButton = document.getElementById('toggle-sidebar');
-            const hamburgerIcon = document.getElementById('hamburger-icon');
             const overlay = document.getElementById('overlay');
             const userMenuButton = document.getElementById('user-menu-button');
             const userDropdownMenu = document.getElementById('user-dropdown-menu');
             const currentPath = window.location.pathname;
+
+            if (window.innerWidth > 768 && localStorage.getItem('sidebar_collapsed') === 'true') {
+                sidebar.classList.add('collapsed');
+                mainContent.classList.add('sidebar-collapsed');
+                toggleButton.classList.add('is-collapsed');
+            }
 
             toggleButton.addEventListener('click', () => {
                 const isMobile = window.innerWidth <= 768;
@@ -377,58 +574,73 @@
                     sidebar.classList.toggle('opened');
                     overlay.classList.toggle('visible');
                 } else {
-                    sidebar.classList.toggle('closed');
-                    mainContent.classList.toggle('full-width');
+                    const isNowCollapsed = sidebar.classList.toggle('collapsed');
+                    mainContent.classList.toggle('sidebar-collapsed', isNowCollapsed);
+                    toggleButton.classList.toggle('is-collapsed', isNowCollapsed);
+                    localStorage.setItem('sidebar_collapsed', isNowCollapsed ? 'true' : 'false');
                 }
-                hamburgerIcon.classList.toggle('open');
             });
-            
+
             userMenuButton.addEventListener('click', (event) => {
                 event.stopPropagation();
                 userDropdownMenu.classList.toggle('show');
-                userMenuButton.querySelector('.fa-chevron-down').classList.toggle('rotated');
+                const chev = userMenuButton.querySelector('.fa-chevron-down');
+                if (chev) chev.classList.toggle('rotated');
             });
-            
+
             window.addEventListener('click', (event) => {
                 if (!userDropdownMenu.contains(event.target) && !userMenuButton.contains(event.target)) {
                     userDropdownMenu.classList.remove('show');
-                    userMenuButton.querySelector('.fa-chevron-down').classList.remove('rotated');
+                    const chev = userMenuButton.querySelector('.fa-chevron-down');
+                    if (chev) chev.classList.remove('rotated');
                 }
             });
 
             overlay.addEventListener('click', () => {
                 sidebar.classList.remove('opened');
-                hamburgerIcon.classList.remove('open');
                 overlay.classList.remove('visible');
             });
-            
-            const allLinks = document.querySelectorAll('.nav-link, .submenu-link');
+
+            const allLinks = document.querySelectorAll('.nav-link[href], .submenu-link');
             allLinks.forEach(link => {
                 const linkPath = new URL(link.href).pathname;
                 if (linkPath === currentPath) {
                     link.classList.add('active');
-                    
+
                     const parentSubmenu = link.closest('.submenu');
                     if (parentSubmenu) {
                         parentSubmenu.classList.add('active');
                         const parentButton = parentSubmenu.previousElementSibling;
                         if (parentButton) {
                             parentButton.classList.add('active');
-                            parentButton.querySelector('.fa-chevron-down').classList.add('rotated');
+                            const chev = parentButton.querySelector('.fa-chevron-down');
+                            if (chev) chev.classList.add('rotated');
                         }
                     }
                 }
             });
-            
+
             window.addEventListener('resize', () => {
-                const isMobile = window.innerWidth <= 768;
-                if (!isMobile) {
+                if (window.innerWidth > 768) {
                     sidebar.classList.remove('opened');
                     overlay.classList.remove('visible');
-                    if (!sidebar.classList.contains('closed') && mainContent.classList.contains('full-width')) {
-                        mainContent.classList.remove('full-width');
-                    }
                 }
+            });
+
+            // Auto-dismiss semua banner notifikasi flash setelah 5 detik
+            const flashAlerts = document.querySelectorAll(
+                'main [role="alert"], main .p-4.rounded-2xl.bg-emerald-50, main .p-4.rounded-2xl.bg-rose-50, main .p-4.rounded-2xl.bg-green-50, main .p-4.rounded-2xl.bg-red-50'
+            );
+            flashAlerts.forEach(alertEl => {
+                if (alertEl.closest('.grid')) return;
+                alertEl.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                setTimeout(() => {
+                    alertEl.style.opacity = '0';
+                    alertEl.style.transform = 'translateY(-6px)';
+                    setTimeout(() => {
+                        alertEl.remove();
+                    }, 500);
+                }, 5000);
             });
         });
         @endauth

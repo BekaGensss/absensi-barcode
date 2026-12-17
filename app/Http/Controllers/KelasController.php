@@ -6,6 +6,7 @@ use App\Models\Kelas;
 use App\Models\User;
 use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class KelasController extends Controller
 {
@@ -14,9 +15,10 @@ class KelasController extends Controller
      */
     public function index()
     {
-        // Mengambil semua data kelas dengan relasi wali kelas dan tahun ajaran
-        $kelas = Kelas::with(['waliKelas', 'tahunAjaran'])->get();
-        // Mengirim data ke view
+        $kelas = Kelas::with(['waliKelas', 'tahunAjaran', 'guruPengajar'])
+                      ->withCount('siswa')
+                      ->orderBy('nama_kelas')
+                      ->get();
         return view('kelas.index', compact('kelas'));
     }
 
@@ -25,12 +27,11 @@ class KelasController extends Controller
      */
     public function create()
     {
-        // Mengambil data wali kelas (user) yang bisa ditunjuk
-        $wali_kelas = User::all();
-        // Mengambil data tahun ajaran yang aktif
+        $wali_kelas = User::whereIn('role', ['guru', 'wali_kelas'])->orderBy('name')->get();
+        $tahun_ajaran_list = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun_mulai')->get();
         $tahun_ajaran_aktif = TahunAjaran::where('is_active', true)->first();
-        
-        return view('kelas.create', compact('wali_kelas', 'tahun_ajaran_aktif'));
+
+        return view('kelas.create', compact('wali_kelas', 'tahun_ajaran_list', 'tahun_ajaran_aktif'));
     }
 
     /**
@@ -38,10 +39,9 @@ class KelasController extends Controller
      */
     public function store(Request $request)
     {
-        // Validasi data dari form
         $request->validate([
             'nama_kelas' => 'required|string|max:255',
-            'wali_kelas_id' => 'nullable|exists:users,id',
+            'wali_kelas_id' => ['nullable', Rule::exists('users', 'id')->whereIn('role', ['guru', 'wali_kelas'])],
             'tahun_ajaran_id' => 'required|exists:tahun_ajaran,id',
         ]);
 
@@ -68,12 +68,11 @@ class KelasController extends Controller
      */
     public function edit(Kelas $kela)
     {
-        // Mengambil data wali kelas (user) yang bisa ditunjuk
-        $wali_kelas = User::all();
-        // Mengambil data tahun ajaran yang aktif
+        $wali_kelas = User::whereIn('role', ['guru', 'wali_kelas'])->orderBy('name')->get();
+        $tahun_ajaran_list = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun_mulai')->get();
         $tahun_ajaran_aktif = TahunAjaran::where('is_active', true)->first();
-        
-        return view('kelas.edit', compact('kela', 'wali_kelas', 'tahun_ajaran_aktif'));
+
+        return view('kelas.edit', compact('kela', 'wali_kelas', 'tahun_ajaran_list', 'tahun_ajaran_aktif'));
     }
 
     /**
@@ -84,7 +83,7 @@ class KelasController extends Controller
         // Validasi data
         $request->validate([
             'nama_kelas' => 'required|string|max:255',
-            'wali_kelas_id' => 'nullable|exists:users,id',
+            'wali_kelas_id' => ['nullable', Rule::exists('users', 'id')->whereIn('role', ['guru', 'wali_kelas'])],
             'tahun_ajaran_id' => 'required|exists:tahun_ajaran,id',
         ]);
         
@@ -103,6 +102,13 @@ class KelasController extends Controller
      */
     public function destroy(Kelas $kela)
     {
+        $jumlahSiswa = $kela->siswa()->count();
+        if ($jumlahSiswa > 0) {
+            return redirect()->route('kelas.index')
+                ->with('error', "Kelas {$kela->nama_kelas} tidak dapat dihapus karena masih memiliki {$jumlahSiswa} siswa. Pindahkan atau hapus siswa terlebih dahulu.");
+        }
+
+        $kela->guruPengajar()->detach();
         $kela->delete();
         return redirect()->route('kelas.index')->with('success', 'Kelas berhasil dihapus.');
     }

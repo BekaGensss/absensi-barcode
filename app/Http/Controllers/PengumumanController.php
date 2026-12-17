@@ -16,7 +16,11 @@ class PengumumanController extends Controller
     public function index()
     {
         $pengumuman = Pengumuman::all();
-        return view('pengumuman.index', compact('pengumuman'));
+        $validUserEmails = User::whereIn('role', ['admin', 'guru', 'wali_kelas'])
+            ->where('email', 'not like', '%.test')
+            ->pluck('email')
+            ->values();
+        return view('pengumuman.index', compact('pengumuman', 'validUserEmails'));
     }
 
     /**
@@ -96,16 +100,38 @@ class PengumumanController extends Controller
     public function sendAll()
     {
         $active_announcements = Pengumuman::where('is_active', true)->get();
-        $recipients = User::whereIn('role', ['admin', 'guru'])->get();
+        $recipients = User::whereIn('role', ['admin', 'guru', 'wali_kelas'])
+            ->where('email', 'not like', '%.test')
+            ->get();
 
-        if ($active_announcements->isNotEmpty() && $recipients->isNotEmpty()) {
-            foreach ($active_announcements as $announcement) {
-                Notification::send($recipients, new AnnouncementNotification($announcement));
-            }
-            return redirect()->back()->with('success', 'Semua pengumuman aktif berhasil dikirim.');
+        if ($active_announcements->isEmpty() || $recipients->isEmpty()) {
+            return redirect()->back()->with('error', 'Tidak ada pengumuman aktif atau penerima email yang valid.');
         }
 
-        return redirect()->back()->with('error', 'Tidak ada pengumuman aktif atau penerima.');
+        $sentCount = 0;
+        $failedCount = 0;
+
+        foreach ($active_announcements as $announcement) {
+            foreach ($recipients as $recipient) {
+                try {
+                    Notification::send($recipient, new AnnouncementNotification($announcement));
+                    $sentCount++;
+                } catch (\Throwable $e) {
+                    $failedCount++;
+                }
+            }
+        }
+
+        if ($sentCount === 0) {
+            return redirect()->back()->with('error', 'Gagal mengirim email. Periksa konfigurasi SMTP di .env.');
+        }
+
+        $msg = "Berhasil mengirim {$sentCount} email pengumuman.";
+        if ($failedCount > 0) {
+            $msg .= " ({$failedCount} gagal terkirim.)";
+        }
+
+        return redirect()->back()->with('success', $msg);
     }
 
     /**
@@ -117,11 +143,14 @@ class PengumumanController extends Controller
             'email_tujuan' => 'required|email',
         ]);
 
-        Notification::route('mail', $request->email_tujuan)->notify(new AnnouncementNotification($pengumuman));
-
-        return redirect()->back()->with('success', 'Pengumuman berhasil dikirim ke ' . $request->email_tujuan);
+        try {
+            Notification::route('mail', $request->email_tujuan)->notify(new AnnouncementNotification($pengumuman));
+            return redirect()->back()->with('success', 'Pengumuman berhasil dikirim ke ' . $request->email_tujuan);
+        } catch (\Throwable $e) {
+            return redirect()->back()->with('error', 'Gagal mengirim email ke ' . $request->email_tujuan . '. Periksa App Password SMTP di .env.');
+        }
     }
-    
+
     /**
      * Mengirim pengumuman ke beberapa alamat email.
      */
@@ -130,14 +159,36 @@ class PengumumanController extends Controller
         $request->validate([
             'emails' => 'required|string',
         ]);
-        
-        $emails = explode(',', $request->emails);
-        $cleanedEmails = array_map('trim', $emails);
-        
-        foreach ($cleanedEmails as $email) {
-            Notification::route('mail', $email)->notify(new AnnouncementNotification($pengumuman));
+
+        $emails = array_filter(array_map('trim', explode(',', $request->emails)), function ($email) {
+            return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
+        });
+
+        if (empty($emails)) {
+            return redirect()->back()->with('error', 'Tidak ada alamat email yang valid.');
         }
 
-        return redirect()->back()->with('success', 'Pengumuman berhasil dikirim ke beberapa email.');
+        $sentCount = 0;
+        $failedCount = 0;
+
+        foreach ($emails as $email) {
+            try {
+                Notification::route('mail', $email)->notify(new AnnouncementNotification($pengumuman));
+                $sentCount++;
+            } catch (\Throwable $e) {
+                $failedCount++;
+            }
+        }
+
+        if ($sentCount === 0) {
+            return redirect()->back()->with('error', 'Gagal mengirim email. Periksa konfigurasi App Password SMTP di .env.');
+        }
+
+        $msg = "Pengumuman berhasil dikirim ke {$sentCount} email.";
+        if ($failedCount > 0) {
+            $msg .= " ({$failedCount} gagal terkirim.)";
+        }
+
+        return redirect()->back()->with('success', $msg);
     }
 }

@@ -52,4 +52,12 @@ class Kelas extends Model
     {
         return $this->hasMany(Absensi::class, 'kelas_id');
     }
+
+    /**
+     * Relasi many-to-many untuk Guru Pengajar di kelas ini.
+     */
+    public function guruPengajar()
+    {
+        return $this->belongsToMany(User::class, 'kelas_guru', 'kelas_id', 'user_id')->withTimestamps();
+    }
 }

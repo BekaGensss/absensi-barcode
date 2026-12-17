@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\RekapAbsensiExport;
-use App\Exports\ArrayExport; // Tambahkan baris ini
+use App\Exports\ArrayExport;
+use App\Exports\KehadiranRapiExport;
 use Barryvdh\DomPDF\Facade as PDF;
 
 class RekapAbsensiController extends Controller
@@ -22,14 +23,11 @@ class RekapAbsensiController extends Controller
         $tanggal = $request->input('tanggal', Carbon::today()->toDateString());
         $kelas = Kelas::with('siswa')->get();
 
+        $query = Absensi::whereDate('tanggal', $tanggal)->with(['siswa', 'kelas']);
         if ($kelas_id) {
-            $absensi = Absensi::where('kelas_id', $kelas_id)
-                             ->whereDate('tanggal', $tanggal)
-                             ->with(['siswa', 'kelas'])
-                             ->get();
-        } else {
-            $absensi = collect();
+            $query->where('kelas_id', $kelas_id);
         }
+        $absensi = $query->orderBy('waktu_absen', 'desc')->get();
 
         return view('rekap.kehadiran', compact('kelas', 'kelas_id', 'tanggal', 'absensi'));
     }
@@ -40,95 +38,179 @@ class RekapAbsensiController extends Controller
     public function rekapAbsensi(Request $request)
     {
         $kelas_id = $request->input('kelas_id');
-        $bulan = $request->input('bulan', Carbon::today()->month);
-        $tahun = $request->input('tahun', Carbon::today()->year);
+        $bulan = (int) $request->input('bulan', Carbon::today()->month);
+        $tahun = (int) $request->input('tahun', Carbon::today()->year);
         $kelas = Kelas::all();
 
+        $query = Absensi::whereMonth('tanggal', $bulan)
+                        ->whereYear('tanggal', $tahun)
+                        ->with(['siswa', 'kelas']);
+
         if ($kelas_id) {
-            $absensi_rekap = Absensi::where('kelas_id', $kelas_id)
-                                    ->whereMonth('tanggal', $bulan)
-                                    ->whereYear('tanggal', $tahun)
-                                    ->with('siswa')
-                                    ->get()
-                                    ->groupBy('siswa_id');
-        } else {
-            $absensi_rekap = collect();
+            $query->where('kelas_id', $kelas_id);
         }
+
+        $absensi_rekap = $query->get()->groupBy('siswa_id');
 
         return view('rekap.rekap-absensi', compact('kelas', 'kelas_id', 'bulan', 'tahun', 'absensi_rekap'));
     }
 
     /**
-     * Mengekspor rekap absensi bulanan ke Excel.
+     * Mengekspor rekap absensi bulanan ke XLSX (Rapi / Mentah) atau CSV.
      */
     public function export(Request $request)
     {
         $kelas_id = $request->input('kelas_id');
-        $bulan = $request->input('bulan');
-        $tahun = $request->input('tahun');
+        $bulan = (int) $request->input('bulan', Carbon::today()->month);
+        $tahun = (int) $request->input('tahun', Carbon::today()->year);
+        $format = $request->input('format', 'xlsx_rapi');
 
-        if (!$kelas_id) {
-            return redirect()->back()->with('error', 'Pilih kelas terlebih dahulu untuk mengekspor data.');
+        $query = Absensi::whereMonth('tanggal', $bulan)
+                        ->whereYear('tanggal', $tahun)
+                        ->with(['siswa', 'kelas']);
+
+        if ($kelas_id) {
+            $query->where('kelas_id', $kelas_id);
         }
 
-        return Excel::download(new RekapAbsensiExport($kelas_id, $bulan, $tahun), 'rekap_absensi_' . $bulan . '_' . $tahun . '.xlsx');
+        $rekap = $query->get()->groupBy('siswa_id');
+
+        if ($rekap->isEmpty()) {
+            return redirect()->back()->with('error', 'Tidak ada data absensi untuk kelas dan periode yang dipilih.');
+        }
+
+        $namaBulanList = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $namaBulan = $namaBulanList[$bulan] ?? $bulan;
+        $namaKelas = $kelas_id
+            ? ($rekap->first()->first()->kelas->nama_kelas ?? 'Tidak diketahui')
+            : 'Semua Kelas';
+
+        $rows = [];
+        $no = 1;
+        foreach ($rekap as $items) {
+            $first = $items->first();
+            $hadir = $items->where('status', 'Hadir')->count();
+            $sakit = $items->where('status', 'Sakit')->count();
+            $izin = $items->where('status', 'Izin')->count();
+            $alfa = $items->where('status', 'Alfa')->count();
+
+            $rows[] = [
+                $no++,
+                $first->siswa->nama_siswa ?? '-',
+                (string) ($first->siswa->nisn ?? '-'),
+                $first->kelas->nama_kelas ?? '-',
+                $hadir,
+                $sakit,
+                $izin,
+                $alfa,
+            ];
+        }
+
+        if ($format === 'csv') {
+            $csvData = array_merge(
+                [['No', 'Nama Siswa', 'NISN', 'Kelas', 'Hadir', 'Sakit', 'Izin', 'Alfa']],
+                $rows
+            );
+            return Excel::download(
+                new ArrayExport($csvData),
+                "rekap_bulanan_{$bulan}_{$tahun}.csv",
+                \Maatwebsite\Excel\Excel::CSV
+            );
+        }
+
+        $headings = [
+            ['Rekapitulasi Absensi Bulanan'],
+            ['Kelas: ' . $namaKelas],
+            ['Periode: ' . $namaBulan . ' ' . $tahun],
+            [],
+            ['No', 'Nama Siswa', 'NISN', 'Kelas', 'Hadir', 'Sakit', 'Izin', 'Alfa'],
+        ];
+        $combinedData = array_merge($headings, $rows);
+
+        if ($format === 'xlsx_mentah') {
+            return Excel::download(
+                new ArrayExport($combinedData),
+                "rekap_bulanan_{$bulan}_{$tahun}_mentah.xlsx"
+            );
+        }
+
+        return Excel::download(
+            new \App\Exports\RekapBulananRapiExport($combinedData, 5),
+            "rekap_bulanan_{$bulan}_{$tahun}_rapi.xlsx"
+        );
     }
 
     /**
-     * Metode baru: Mengekspor rekap kehadiran harian ke Excel.
-     * Kode ini telah diperbaiki.
+     * Mengekspor rekap kehadiran harian ke XLSX (Rapi / Mentah) atau CSV.
      */
     public function exportExcel(Request $request)
     {
         $kelas_id = $request->input('kelas_id');
-        $tanggal = $request->input('tanggal');
+        $tanggal = $request->input('tanggal') ?: Carbon::today()->toDateString();
+        $format = $request->input('format', 'xlsx_rapi');
 
-        // Tambahkan validasi untuk kelas dan tanggal
-        if (!$kelas_id) {
-            return redirect()->back()->with('error', 'Pilih kelas terlebih dahulu untuk mengekspor data.');
+        $query = Absensi::whereDate('tanggal', $tanggal)->with(['siswa', 'kelas']);
+        if ($kelas_id) {
+            $query->where('kelas_id', $kelas_id);
         }
 
-        if (!$tanggal) {
-            return redirect()->back()->with('error', 'Tanggal tidak boleh kosong.');
-        }
+        $absensi = $query->get();
 
-        // Mengambil data absensi harian yang sudah difilter
-        $absensi = Absensi::where('kelas_id', $kelas_id)
-                          ->whereDate('tanggal', $tanggal)
-                          ->with(['siswa', 'kelas'])
-                          ->get();
-
-        // Jika tidak ada data absensi, kembalikan dengan pesan error
         if ($absensi->isEmpty()) {
             return redirect()->back()->with('error', 'Tidak ada data absensi untuk kelas dan tanggal yang dipilih.');
         }
 
-        // Membuat array data untuk ekspor Excel. Menggunakan toArray() untuk konversi
         $data = $absensi->map(function ($item, $key) {
             return [
-                'No' => $key + 1,
-                'Nama Siswa' => $item->siswa->nama_siswa ?? '-',
-                'NISN' => $item->siswa->nisn ?? '-',
-                'Status' => $item->status,
-                'Waktu Absen' => Carbon::parse($item->waktu_absen)->format('H:i'),
+                $key + 1,
+                $item->siswa->nama_siswa ?? '-',
+                (string) ($item->siswa->nisn ?? '-'),
+                $item->kelas->nama_kelas ?? '-',
+                $item->status,
+                $item->waktu_absen ? Carbon::parse($item->waktu_absen)->format('H:i') : '-',
             ];
         })->toArray();
-        
-        // Pastikan $absensi tidak kosong sebelum mencoba mengambil kelas
-        $nama_kelas = $absensi->first()->kelas->nama_kelas ?? 'Tidak diketahui';
+
+        $namaKelas = $kelas_id
+            ? ($absensi->first()->kelas->nama_kelas ?? 'Tidak diketahui')
+            : 'Semua Kelas';
+
+        if ($format === 'csv') {
+            $csvData = array_merge(
+                [['No', 'Nama Siswa', 'NISN', 'Kelas', 'Status', 'Waktu Absen']],
+                $data
+            );
+            return Excel::download(
+                new ArrayExport($csvData),
+                'rekap_harian_' . $tanggal . '.csv',
+                \Maatwebsite\Excel\Excel::CSV
+            );
+        }
 
         $headings = [
             ['Rekap Harian Kehadiran'],
-            ['Kelas: ' . $nama_kelas],
+            ['Kelas: ' . $namaKelas],
             ['Tanggal: ' . Carbon::parse($tanggal)->format('d F Y')],
             [],
-            ['No', 'Nama Siswa', 'NISN', 'Status', 'Waktu Absen']
+            ['No', 'Nama Siswa', 'NISN', 'Kelas', 'Status', 'Waktu Absen'],
         ];
-        
-        // Menggabungkan headings dan data menjadi satu array
+
         $combinedData = array_merge($headings, $data);
 
-        // Mengunduh file Excel menggunakan ArrayExport
-        return Excel::download(new ArrayExport($combinedData), 'rekap_harian_' . $tanggal . '.xlsx');
+        if ($format === 'xlsx_mentah') {
+            return Excel::download(
+                new ArrayExport($combinedData),
+                'rekap_harian_' . $tanggal . '_mentah.xlsx'
+            );
+        }
+
+        return Excel::download(
+            new KehadiranRapiExport($combinedData, 5),
+            'rekap_harian_' . $tanggal . '_rapi.xlsx'
+        );
     }
 }

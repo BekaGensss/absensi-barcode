@@ -10,15 +10,41 @@ use Symfony\Component\HttpFoundation\Response;
 
 class CheckRole
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!Auth::check() || !in_array(Auth::user()->role, $roles)) {
-            abort(403, 'Unauthorized access.'); // Menghentikan akses dengan error 403
+        if (!Auth::check()) {
+            abort(403, 'Unauthorized access.');
+        }
+
+        $user = Auth::user();
+
+        // Admin utama selalu memiliki akses penuh
+        if ($user->role === 'admin') {
+            return $next($request);
+        }
+
+        $menuKeys = [];
+        $allowedRoles = [];
+
+        foreach ($roles as $item) {
+            if (str_starts_with($item, 'menu:')) {
+                $menuKeys[] = substr($item, 5);
+            } else {
+                $allowedRoles[] = $item;
+            }
+        }
+
+        if (!empty($menuKeys)) {
+            foreach ($menuKeys as $key) {
+                if ($user->hasMenuAccess($key)) {
+                    return $next($request);
+                }
+            }
+            abort(403, 'Anda tidak memiliki izin akses untuk menu ini.');
+        }
+
+        if (!in_array($user->role, $allowedRoles, true)) {
+            abort(403, 'Unauthorized access.');
         }
 
         return $next($request);
