@@ -18,6 +18,17 @@ use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\PengumumanController;
+use App\Http\Controllers\UjianPeriodeController;
+use App\Http\Controllers\UjianJadwalController;
+use App\Http\Controllers\UjianKartuController;
+use App\Http\Controllers\UjianBankSoalController;
+use App\Http\Controllers\UjianBeritaAcaraController;
+use App\Http\Controllers\UjianKoreksiController;
+use App\Http\Controllers\UjianRekapNilaiController;
+use App\Http\Controllers\EraporController;
+use App\Http\Controllers\AkademikTugasController;
+use App\Http\Controllers\AkademikBobotController;
+use App\Http\Controllers\UjianSiswaController;
 use App\Models\TahunAjaran;
 use App\Models\Siswa;
 use App\Models\Kelas;
@@ -50,7 +61,6 @@ Route::get('/', function () {
         $totalKelas = Kelas::count();
         $pengumumanTerbaru = Pengumuman::where('is_active', 1)
             ->latest()
-            ->take(3)
             ->get();
     } catch (\Throwable $e) {
         // Fallback aman jika database belum siap
@@ -76,6 +86,16 @@ Route::middleware(['throttle:public-absen'])->group(function () {
     Route::post('/absensi-mandiri/{nisn}/absen', [AbsensiController::class, 'absenMandiri'])->name('absensi.absenMandiri');
     Route::post('/absensi-mandiri/{nisn}/ajukan-absen', [AbsensiController::class, 'ajukanAbsen'])->name('absensi.ajukanAbsen');
     Route::get('/siswa-dashboard/{nisn}', [AbsensiController::class, 'siswaDashboard'])->name('absensi.siswa.dashboard');
+    Route::get('/ujian-masuk/{jadwal}', [UjianSiswaController::class, 'portalJadwal'])->name('ujian.siswa.portal');
+    Route::get('/ujian-siswa/{nisn}/kartu', [UjianSiswaController::class, 'kartu'])->name('ujian.siswa.kartu');
+    Route::post('/ujian-siswa/mulai/{jadwal}', [UjianSiswaController::class, 'mulai'])->name('ujian.siswa.mulai');
+    Route::get('/ujian-siswa/sesi/{sesi}', [UjianSiswaController::class, 'kerjakan'])->name('ujian.siswa.kerjakan');
+    Route::post('/ujian-siswa/sesi/{sesi}/jawaban', [UjianSiswaController::class, 'simpanJawaban'])->name('ujian.siswa.simpan-jawaban');
+    Route::post('/ujian-siswa/sesi/{sesi}/tab', [UjianSiswaController::class, 'catatTab'])->name('ujian.siswa.catat-tab');
+    Route::post('/ujian-siswa/sesi/{sesi}/selesai', [UjianSiswaController::class, 'selesai'])->name('ujian.siswa.selesai');
+    Route::get('/ujian-siswa/sesi/{sesi}/pdf', [UjianSiswaController::class, 'downloadHasilPdf'])->name('ujian.siswa.pdf');
+    Route::get('/tugas-siswa/{tugas}', [AkademikTugasController::class, 'portalSiswa'])->name('akademik.e-tugas.portal');
+    Route::post('/tugas-siswa/{tugas}', [AkademikTugasController::class, 'submitSiswa'])->name('akademik.e-tugas.submit');
 });
 
 // --- Grup rute yang hanya bisa diakses setelah login ---
@@ -160,6 +180,90 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/pengumuman/{pengumuman}/send-manual', [PengumumanController::class, 'sendManual'])->middleware('throttle:sensitive-write')->name('pengumuman.send-manual');
         Route::post('/pengumuman/{pengumuman}/send-multiple', [PengumumanController::class, 'sendToMultiple'])->middleware('throttle:sensitive-write')->name('pengumuman.send-multiple');
         Route::resource('pengumuman', PengumumanController::class);
+    });
+
+    // --- Modul Ujian (UTS & UAS) ---
+    Route::middleware(['checkrole:menu:ujian_periode'])->group(function () {
+        Route::get('/ujian/periode-ruang', [UjianPeriodeController::class, 'index'])->name('ujian.periode-ruang');
+        Route::post('/ujian/periode', [UjianPeriodeController::class, 'storePeriode'])->name('ujian.periode.store');
+        Route::post('/ujian/periode/{periode}/activate', [UjianPeriodeController::class, 'activatePeriode'])->name('ujian.periode.activate');
+        Route::delete('/ujian/periode/{periode}', [UjianPeriodeController::class, 'destroyPeriode'])->name('ujian.periode.destroy');
+        Route::post('/ujian/periode/{periode}/generate-peserta', [UjianPeriodeController::class, 'generatePeserta'])->name('ujian.periode.generate-peserta');
+        Route::post('/ujian/ruang', [UjianPeriodeController::class, 'storeRuang'])->name('ujian.ruang.store');
+        Route::delete('/ujian/ruang/{ruang}', [UjianPeriodeController::class, 'destroyRuang'])->name('ujian.ruang.destroy');
+    });
+
+    Route::middleware(['checkrole:menu:ujian_jadwal'])->group(function () {
+        Route::get('/ujian/jadwal', [UjianJadwalController::class, 'index'])->name('ujian.jadwal');
+        Route::post('/ujian/jadwal', [UjianJadwalController::class, 'store'])->name('ujian.jadwal.store');
+        Route::post('/ujian/jadwal/{jadwal}/refresh-token', [UjianJadwalController::class, 'refreshToken'])->name('ujian.jadwal.refresh-token');
+        Route::delete('/ujian/jadwal/{jadwal}', [UjianJadwalController::class, 'destroy'])->name('ujian.jadwal.destroy');
+    });
+
+    Route::middleware(['checkrole:menu:ujian_kartu'])->group(function () {
+        Route::get('/ujian/kartu-peserta', [UjianKartuController::class, 'index'])->name('ujian.kartu');
+        Route::get('/ujian/kartu-peserta/cetak', [UjianKartuController::class, 'cetak'])->name('ujian.kartu.cetak');
+        Route::post('/ujian/kartu-peserta/{peserta}/toggle', [UjianKartuController::class, 'toggleEligibility'])->name('ujian.kartu.toggle');
+        Route::post('/ujian/kartu-peserta/siswa/{siswa}/foto', [UjianKartuController::class, 'uploadFoto'])->name('ujian.kartu.upload-foto');
+    });
+
+    Route::middleware(['checkrole:menu:ujian_bank_soal'])->group(function () {
+        Route::get('/ujian/bank-soal', [UjianBankSoalController::class, 'index'])->name('ujian.bank-soal');
+        Route::post('/ujian/bank-soal', [UjianBankSoalController::class, 'store'])->name('ujian.bank-soal.store');
+        Route::post('/ujian/bank-soal/{jadwal}/durasi', [UjianBankSoalController::class, 'updateDurasi'])->name('ujian.bank-soal.durasi');
+        Route::post('/ujian/bank-soal/{jadwal}/bagi-rata', [UjianBankSoalController::class, 'bagiRataBobot'])->name('ujian.bank-soal.bagi-rata');
+        Route::post('/ujian/bank-soal/{jadwal}/copy', [UjianBankSoalController::class, 'copyFromJadwal'])->name('ujian.bank-soal.copy');
+        Route::delete('/ujian/bank-soal/{soal}', [UjianBankSoalController::class, 'destroy'])->name('ujian.bank-soal.destroy');
+    });
+
+    Route::middleware(['checkrole:menu:ujian_berita_acara'])->group(function () {
+        Route::get('/ujian/berita-acara', [UjianBeritaAcaraController::class, 'index'])->name('ujian.berita-acara');
+        Route::get('/ujian/berita-acara/{jadwal}', [UjianBeritaAcaraController::class, 'show'])->name('ujian.berita-acara.show');
+        Route::post('/ujian/berita-acara/{jadwal}/absen', [UjianBeritaAcaraController::class, 'simpanAbsen'])->name('ujian.berita-acara.absen');
+        Route::post('/ujian/berita-acara/{jadwal}/simpan', [UjianBeritaAcaraController::class, 'simpanBeritaAcara'])->name('ujian.berita-acara.simpan');
+        Route::get('/ujian/berita-acara/{jadwal}/cetak', [UjianBeritaAcaraController::class, 'cetak'])->name('ujian.berita-acara.cetak');
+    });
+
+    Route::middleware(['checkrole:menu:ujian_koreksi'])->group(function () {
+        Route::get('/ujian/koreksi', [UjianKoreksiController::class, 'index'])->name('ujian.koreksi');
+        Route::get('/ujian/koreksi/{sesi}', [UjianKoreksiController::class, 'show'])->name('ujian.koreksi.show');
+        Route::post('/ujian/koreksi/{sesi}', [UjianKoreksiController::class, 'simpanNilai'])->name('ujian.koreksi.simpan');
+    });
+
+    Route::middleware(['checkrole:menu:ujian_rekap_nilai'])->group(function () {
+        Route::get('/ujian/rekap-nilai', [UjianRekapNilaiController::class, 'index'])->name('ujian.rekap-nilai');
+        Route::get('/ujian/rekap-nilai/excel', [UjianRekapNilaiController::class, 'exportExcel'])->name('ujian.rekap-nilai.excel');
+        Route::get('/ujian/rekap-nilai/csv', [UjianRekapNilaiController::class, 'exportCsv'])->name('ujian.rekap-nilai.csv');
+        Route::get('/ujian/rekap-nilai/pdf', [UjianRekapNilaiController::class, 'exportPdf'])->name('ujian.rekap-nilai.pdf');
+    });
+
+    Route::middleware(['checkrole:menu:erapor'])->group(function () {
+        Route::get('/erapor', [EraporController::class, 'index'])->name('erapor.index');
+        Route::post('/erapor/simpan', [EraporController::class, 'simpan'])->name('erapor.simpan');
+        Route::post('/erapor/tarik-ujian', [EraporController::class, 'tarikDariUjian'])->name('erapor.tarik-ujian');
+        Route::get('/erapor/cetak/{siswa}', [EraporController::class, 'cetakSiswa'])->name('erapor.cetak');
+    });
+
+    Route::middleware(['checkrole:menu:akademik_tugas'])->group(function () {
+        Route::get('/akademik/e-tugas', [AkademikTugasController::class, 'index'])->name('akademik.e-tugas');
+        Route::get('/akademik/e-tugas/soal', [AkademikTugasController::class, 'soalIndex'])->name('akademik.e-tugas.soal');
+        Route::get('/akademik/e-tugas/penilaian', [AkademikTugasController::class, 'penilaianIndex'])->name('akademik.e-tugas.penilaian');
+        Route::post('/akademik/e-tugas', [AkademikTugasController::class, 'store'])->name('akademik.e-tugas.store');
+        Route::post('/akademik/e-tugas/{tugas}/nilai', [AkademikTugasController::class, 'simpanNilai'])->name('akademik.e-tugas.nilai');
+        Route::post('/akademik/e-tugas/{tugas}/soal', [AkademikTugasController::class, 'storeSoal'])->name('akademik.e-tugas.soal.store');
+        Route::delete('/akademik/e-tugas/soal/{soal}', [AkademikTugasController::class, 'destroySoal'])->name('akademik.e-tugas.soal.destroy');
+        Route::delete('/akademik/e-tugas/{tugas}', [AkademikTugasController::class, 'destroy'])->name('akademik.e-tugas.destroy');
+    });
+
+    Route::middleware(['checkrole:menu:akademik_bobot'])->group(function () {
+        Route::get('/akademik/bobot-nilai', [AkademikBobotController::class, 'index'])->name('akademik.bobot-nilai');
+        Route::post('/akademik/bobot-nilai/update', [AkademikBobotController::class, 'updateAll'])->name('akademik.bobot-nilai.update');
+        Route::post('/akademik/bobot-nilai/store', [AkademikBobotController::class, 'store'])->name('akademik.bobot-nilai.store');
+        Route::delete('/akademik/bobot-nilai/{bobot}', [AkademikBobotController::class, 'destroy'])->name('akademik.bobot-nilai.destroy');
+    });
+
+    Route::middleware(['checkrole:menu:akademik_kalkulator'])->group(function () {
+        Route::get('/akademik/kalkulator', [AkademikBobotController::class, 'kalkulator'])->name('akademik.kalkulator');
     });
 
     // --- Grup rute khusus Admin Utama ---

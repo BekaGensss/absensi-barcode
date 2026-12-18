@@ -912,23 +912,51 @@
 
         @media (max-width: 640px) {
             .navbar-inner {
-                height: 66px;
+                height: 64px;
             }
             .brand-sub {
-                display: none;
+                display: block;
+                font-size: 0.62rem;
+            }
+            .mobile-status-bar {
+                justify-content: center;
+                gap: 8px;
+                padding: 8px 14px 10px;
+                flex-wrap: wrap;
+            }
+            .mobile-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 4px 10px;
+                border-radius: 999px;
+                background: var(--bg-surface);
+                border: 1px solid var(--border-color);
+                font-size: 0.72rem;
+                font-weight: 700;
             }
             .btn {
-                padding: 9px 14px;
-                font-size: 0.84rem;
+                padding: 8px 12px;
+                font-size: 0.8rem;
             }
             .hero {
-                padding: 28px 0 24px;
+                padding: 20px 0 18px;
+            }
+            .student-portal-card {
+                padding: 18px;
+                border-radius: 20px;
             }
             .student-portal-actions {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
             }
             .features-grid {
                 grid-template-columns: 1fr;
+                gap: 14px;
+            }
+            .feature-card, .step-card {
+                padding: 18px;
+                border-radius: 18px;
             }
             .footer-inner {
                 flex-direction: column;
@@ -995,8 +1023,9 @@
         </div>
 
         <div class="mobile-status-bar">
-            <span><i class="fa-regular fa-clock"></i> <span class="clock-mono" id="mobile-clock">--:--:--</span></span>
-            <span class="weather-chip" id="mobile-weather"><i class="fa-solid fa-cloud-sun"></i> <span>Cuaca lokal</span></span>
+            <span class="mobile-chip"><i class="fa-regular fa-calendar" style="color:#0ea5e9;"></i> <span id="mobile-date">Memuat...</span></span>
+            <span class="mobile-chip"><i class="fa-regular fa-clock" style="color:#0ea5e9;"></i> <span class="clock-mono" id="mobile-clock">--:--:--</span></span>
+            <span class="mobile-chip weather-chip" id="mobile-weather"><i class="fa-solid fa-cloud-sun"></i> <span>Cuaca lokal</span></span>
         </div>
     </header>
 
@@ -1135,18 +1164,18 @@
                 <div class="steps-grid">
                     <div class="step-card">
                         <span class="step-num">1</span>
-                        <h3>Siapkan QR Code / NISN</h3>
-                        <p>Admin mencetak atau mengunduh QR Code masing-masing siswa, atau siswa cukup menggunakan NISN.</p>
+                        <h3>Siapkan Kartu QR / NISN</h3>
+                        <p>Admin mencetak kartu QR siswa secara massal, atau siswa cukup menggunakan NISN masing-masing.</p>
                     </div>
                     <div class="step-card">
                         <span class="step-num">2</span>
-                        <h3>Scan atau Absen Mandiri</h3>
-                        <p>Guru memindai QR melalui menu Scanner, atau siswa melakukan absensi mandiri serta pengajuan izin.</p>
+                        <h3>Scan Absen Masuk (1x Sehari)</h3>
+                        <p>Guru memindai QR saat siswa masuk sekolah (otomatis mendeteksi tepat waktu atau terlambat), atau siswa mengajukan izin/sakit.</p>
                     </div>
                     <div class="step-card">
                         <span class="step-num">3</span>
-                        <h3>Rekap &amp; Ekspor Otomatis</h3>
-                        <p>Data kehadiran langsung tercatat di dashboard kelas, siap diekspor ke Excel dan dikirim lewat pengumuman.</p>
+                        <h3>Rekap, Ujian CBT &amp; Info Gmail</h3>
+                        <p>Kehadiran dan nilai ujian CBT langsung terekap otomatis, siap diunduh ke Excel/PDF, dan pengumuman resmi dikirim via Gmail.</p>
                     </div>
                 </div>
             </div>
@@ -1157,32 +1186,32 @@
             <div class="container">
                 <div class="section-header">
                     <h2>Dirancang untuk Efisiensi Sekolah</h2>
-                    <p>Semua kebutuhan pencatatan kehadiran siswa, pengumuman, dan pelaporan kelas dalam satu platform.</p>
+                    <p>Semua kebutuhan absensi masuk siswa, ujian CBT, pengumuman Gmail, dan pelaporan kelas dalam satu platform.</p>
                 </div>
 
                 <div class="features-grid">
                     <article class="feature-card">
                         <div class="feature-icon"><i class="fa-solid fa-barcode"></i></div>
-                        <h3>Scan &amp; Unduh QR Siswa</h3>
-                        <p>Pemindaian cepat lewat kamera perangkat maupun scanner, lengkap dengan unduhan QR Code per siswa.</p>
+                        <h3>Scan QR Absen Masuk</h3>
+                        <p>Pemindaian QR cepat 1x sehari saat jam masuk sekolah dengan deteksi keterlambatan otomatis dan reset harian pukul 00:00 WIB.</p>
                     </article>
 
                     <article class="feature-card">
-                        <div class="feature-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
-                        <h3>Absensi &amp; Dashboard Siswa</h3>
-                        <p>Siswa dapat langsung absen mandiri, mengajukan izin/sakit, dan memantau riwayatnya via NISN.</p>
+                        <div class="feature-icon"><i class="fa-solid fa-laptop-file"></i></div>
+                        <h3>Portal Siswa &amp; Ujian CBT</h3>
+                        <p>Siswa dapat memantau jadwal UTS/UAS, mengerjakan soal CBT dengan token pengawas, serta mengunduh PDF hasil &amp; pembahasan.</p>
                     </article>
 
                     <article class="feature-card">
                         <div class="feature-icon"><i class="fa-solid fa-file-excel"></i></div>
                         <h3>Rekap Kelas &amp; Ekspor Excel</h3>
-                        <p>Laporan kehadiran harian maupun bulanan tersusun otomatis per kelas dan siap diunduh ke Excel.</p>
+                        <p>Laporan kehadiran harian, laporan keterlambatan, dan rekap bulanan tersusun otomatis per kelas siap diekspor ke Excel/CSV.</p>
                     </article>
 
                     <article class="feature-card">
-                        <div class="feature-icon"><i class="fa-brands fa-telegram"></i></div>
-                        <h3>Pengumuman &amp; Notifikasi</h3>
-                        <p>Kirim informasi sekolah dan pengumuman penting ke pengguna serta integrasi notifikasi Telegram.</p>
+                        <div class="feature-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                        <h3>Pengumuman Resmi via Gmail</h3>
+                        <p>Kirim informasi sekolah dan pengumuman penting langsung ke seluruh akun pengguna melalui email SMTP Gmail.</p>
                     </article>
                 </div>
             </div>
@@ -1196,17 +1225,29 @@
                         <p>Informasi resmi terkini dari sekolah.</p>
                     </div>
 
-                    <div class="announcements-grid">
-                        @foreach ($pengumumanTerbaru as $item)
-                            <article class="announcement-card">
-                                <div class="announcement-meta">
-                                    <i class="fa-solid fa-bullhorn"></i>
-                                    {{ $item->created_at ? $item->created_at->translatedFormat('d M Y') : 'Terbaru' }}
-                                </div>
-                                <h3>{{ $item->judul }}</h3>
-                                <p>{{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 140) }}</p>
-                            </article>
-                        @endforeach
+                    <div style="max-width: 820px; margin: 0 auto; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 24px; box-shadow: var(--shadow-md); overflow: hidden;">
+                        <div style="padding: 14px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
+                            <span style="font-size: 0.85rem; font-weight: 800; color: var(--text-primary); display: inline-flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-bullhorn" style="color: #0ea5e9;"></i>
+                                Daftar Pengumuman Sekolah
+                            </span>
+                            <span style="font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(14, 165, 233, 0.12); color: #0ea5e9;">
+                                {{ $pengumumanTerbaru->count() }} Pengumuman
+                            </span>
+                        </div>
+                        <div style="max-height: 290px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+                            @foreach ($pengumumanTerbaru as $item)
+                                <article class="announcement-card" style="cursor: pointer; margin: 0; padding: 14px 16px; border-radius: 16px;"
+                                    onclick='openWelcomeAnnouncement(@json($item->judul), @json($item->isi), @json($item->created_at ? $item->created_at->translatedFormat("d M Y") : "Terbaru"))'>
+                                    <div class="announcement-meta" style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                                        <span><i class="fa-solid fa-bullhorn"></i> {{ $item->created_at ? $item->created_at->translatedFormat('d M Y') : 'Terbaru' }}</span>
+                                        <span style="font-size:0.75rem; font-weight:700; color:#0ea5e9;">Baca &rarr;</span>
+                                    </div>
+                                    <h3 style="margin-bottom: 4px;">{{ $item->judul }}</h3>
+                                    <p style="margin: 0;">{{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100) }}</p>
+                                </article>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
             </section>
@@ -1282,10 +1323,12 @@
 
             const dateEl = document.getElementById('real-time-date');
             const clockEl = document.getElementById('real-time-clock');
+            const mobileDateEl = document.getElementById('mobile-date');
             const mobileClockEl = document.getElementById('mobile-clock');
             if (dateEl) dateEl.textContent = dateStr;
-            if (clockEl) clockEl.textContent = timeStr;
-            if (mobileClockEl) mobileClockEl.textContent = `${dateStr} • ${timeStr}`;
+            if (clockEl) clockEl.textContent = timeStr + ' WIB';
+            if (mobileDateEl) mobileDateEl.textContent = dateStr;
+            if (mobileClockEl) mobileClockEl.textContent = timeStr + ' WIB';
         }
 
         function setWeatherHTML(html) {
@@ -1467,6 +1510,42 @@
                 });
             }
         });
+
+        function openWelcomeAnnouncement(title, body, dateStr) {
+            document.getElementById('wModalTitle').textContent = title;
+            document.getElementById('wModalBody').textContent = body;
+            document.getElementById('wModalDate').textContent = dateStr ? 'Dipublikasikan: ' + dateStr : '';
+            document.getElementById('welcomeAnnouncementModal').style.display = 'flex';
+        }
+
+        function closeWelcomeAnnouncement() {
+            document.getElementById('welcomeAnnouncementModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeWelcomeAnnouncement();
+        });
     </script>
+
+    <!-- Modal Pengumuman Welcome (Light & Dark Mode Ready) -->
+    <div id="welcomeAnnouncementModal" onclick="if(event.target===this) closeWelcomeAnnouncement()"
+        style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);">
+        <div style="width:100%; max-width:520px; background:var(--bg-surface); color:var(--text-primary); border:1px solid var(--border-color); border-radius:24px; overflow:hidden; box-shadow:0 24px 48px rgba(0,0,0,0.25);">
+            <div style="background:linear-gradient(125deg, #06b6d4, #0ea5e9); padding:18px 22px; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <div style="display:flex; align-items:flex-start; gap:10px; min-width:0; flex:1;">
+                    <i class="fa-solid fa-bullhorn" style="margin-top:3px; flex-shrink:0;"></i>
+                    <h3 id="wModalTitle" style="margin:0; font-size:1rem; font-weight:800; line-height:1.35; word-break:break-word;">Pengumuman</h3>
+                </div>
+                <button type="button" onclick="closeWelcomeAnnouncement()" style="width:32px; height:32px; border-radius:50%; border:none; background:rgba(255,255,255,0.2); color:#fff; cursor:pointer; font-weight:800;">&times;</button>
+            </div>
+            <div style="padding:22px; max-height:65vh; overflow-y:auto;">
+                <div id="wModalDate" style="font-size:0.75rem; font-weight:700; color:#0ea5e9; margin-bottom:10px; text-transform:uppercase;"></div>
+                <div id="wModalBody" style="font-size:0.92rem; line-height:1.65; color:var(--text-secondary); white-space:pre-line;"></div>
+            </div>
+            <div style="padding:14px 22px; border-top:1px solid var(--border-color); display:flex; justify-content:flex-end;">
+                <button type="button" onclick="closeWelcomeAnnouncement()" style="padding:8px 18px; border-radius:12px; border:none; background:#0ea5e9; color:#fff; font-size:0.82rem; font-weight:700; cursor:pointer;">Tutup</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

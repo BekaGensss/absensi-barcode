@@ -54,13 +54,23 @@ class SiswaController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'nama_siswa' => 'required|string|max:255',
             'nisn' => 'required|string|unique:siswa,nisn',
             'kelas_id' => 'required|exists:kelas,id',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $siswa = Siswa::create($request->all());
+        if ($request->hasFile('foto')) {
+            $dir = public_path('uploads/foto_siswa');
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $file = $request->file('foto');
+            $filename = 'siswa_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $data['foto'] = 'uploads/foto_siswa/' . $filename;
+        }
+
+        $siswa = Siswa::create($data);
 
         // Membuat dan menyimpan QR Code
         $this->generateQrCode($siswa);
@@ -97,21 +107,34 @@ class SiswaController extends Controller
      */
     public function update(Request $request, Siswa $siswa)
     {
-        $request->validate([
+        $data = $request->validate([
             'nama_siswa' => 'required|string|max:255',
             'nisn' => 'required|string|unique:siswa,nisn,' . $siswa->id,
             'kelas_id' => 'required|exists:kelas,id',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
+
+        if ($request->hasFile('foto')) {
+            if ($siswa->foto && file_exists(public_path($siswa->foto))) {
+                @unlink(public_path($siswa->foto));
+            }
+            $dir = public_path('uploads/foto_siswa');
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $file = $request->file('foto');
+            $filename = 'siswa_' . $siswa->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $data['foto'] = 'uploads/foto_siswa/' . $filename;
+        }
 
         // Jika NISN berubah, hapus QR Code lama dan buat yang baru
         if ($siswa->nisn !== $request->nisn) {
             if ($siswa->qr_code_path) {
                 Storage::disk('public')->delete($siswa->qr_code_path);
             }
-            $siswa->update($request->all());
+            $siswa->update($data);
             $this->generateQrCode($siswa);
         } else {
-            $siswa->update($request->all());
+            $siswa->update($data);
         }
 
         return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil diperbarui.');
@@ -127,6 +150,9 @@ class SiswaController extends Controller
         // Hapus file QR Code dari storage
         if ($siswa->qr_code_path) {
             Storage::disk('public')->delete($siswa->qr_code_path);
+        }
+        if ($siswa->foto && file_exists(public_path($siswa->foto))) {
+            @unlink(public_path($siswa->foto));
         }
         
         $siswa->delete();

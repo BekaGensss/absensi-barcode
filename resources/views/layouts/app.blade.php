@@ -48,8 +48,7 @@
             z-index: 50;
             display: flex;
             flex-direction: column;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden;
             border-right: 1.5px solid rgba(56, 189, 248, 0.28);
             box-shadow: 4px 0 24px rgba(14, 165, 233, 0.08);
             transition: width 0.32s cubic-bezier(0.4, 0, 0.2, 1), transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
@@ -70,30 +69,38 @@
             opacity: 0.7;
         }
 
-        .sidebar > * {
+        .sidebar > *:not(.sidebar-wave) {
             position: relative;
             z-index: 1;
         }
 
-        .sidebar::-webkit-scrollbar { width: 5px; }
-        .sidebar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 999px; }
-        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-nav::-webkit-scrollbar { width: 5px; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 999px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
 
         .sidebar-brand {
-            min-height: 68px;
-            padding: 12px 16px;
+            height: 72px;
+            padding: 0 18px;
             display: flex;
             align-items: center;
-            gap: 11px;
+            gap: 12px;
             border-bottom: 1px solid #e0f2fe;
             flex-shrink: 0;
             text-decoration: none;
+            transition: gap 0.32s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .sidebar-brand-icon {
             width: 44px;
             height: 44px;
-            border-radius: 50%;
+            border-radius: 9999px;
             background: transparent;
             padding: 0;
             display: flex;
@@ -108,26 +115,30 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border-radius: 50%;
+            border-radius: 9999px;
             display: block;
         }
 
         .sidebar-brand-text {
             flex: 1;
             min-width: 0;
+            max-width: 185px;
             display: flex;
             flex-direction: column;
             opacity: 1;
-            transition: opacity 0.2s ease, width 0.2s ease;
+            overflow: hidden;
+            transition: opacity 0.22s ease, max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .sidebar-brand-title {
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 800;
             color: #0f172a;
             letter-spacing: -0.015em;
             line-height: 1.2;
-            word-break: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sidebar-brand-sub {
@@ -136,7 +147,9 @@
             color: #0284c7;
             line-height: 1.25;
             margin-top: 2px;
-            word-break: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Main Content */
@@ -177,30 +190,34 @@
         }
 
         .sidebar.collapsed .sidebar-brand {
-            justify-content: center;
-            padding: 0;
+            gap: 0;
+            padding: 0 18px;
         }
 
-        .sidebar.collapsed .sidebar-brand-text,
-        .sidebar.collapsed .nav-label,
-        .sidebar.collapsed .nav-chevron,
-        .sidebar.collapsed .nav-section-title {
+        .sidebar.collapsed .sidebar-brand-text {
             opacity: 0;
-            width: 0;
+            max-width: 0;
+            pointer-events: none;
+        }
+
+        .sidebar.collapsed .nav-label,
+        .sidebar.collapsed .nav-chevron {
+            opacity: 0;
+            max-width: 0;
             overflow: hidden;
             pointer-events: none;
-            margin: 0;
-            padding: 0;
-            height: 0;
         }
 
-        .sidebar.collapsed .nav-link {
-            justify-content: center;
-            padding: 12px 0;
+        .sidebar.collapsed .nav-section-title {
+            opacity: 0;
+            max-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+            pointer-events: none;
         }
 
         .sidebar.collapsed .nav-link-inner {
-            justify-content: center;
             gap: 0;
         }
 
@@ -218,14 +235,15 @@
             letter-spacing: 0.08em;
             color: #94a3b8;
             padding: 10px 14px 4px;
+            max-height: 36px;
             white-space: nowrap;
-            transition: opacity 0.2s ease, height 0.2s ease;
+            transition: opacity 0.22s ease, max-height 0.28s ease, padding 0.28s ease;
         }
 
         /* Nav Links */
         .nav-link {
             width: 100%;
-            padding: 11px 14px;
+            padding: 11px 16px;
             border-radius: 16px;
             font-size: 0.88rem;
             font-weight: 600;
@@ -246,10 +264,11 @@
             align-items: center;
             gap: 12px;
             min-width: 0;
+            transition: gap 0.28s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .nav-link i.nav-icon {
-            width: 22px;
+            width: 24px;
             text-align: center;
             font-size: 1.05rem;
             flex-shrink: 0;
@@ -258,12 +277,16 @@
 
         .nav-label {
             white-space: nowrap;
-            transition: opacity 0.2s ease;
+            max-width: 180px;
+            overflow: hidden;
+            transition: opacity 0.22s ease, max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .nav-chevron {
             font-size: 0.72rem;
-            transition: transform 0.28s ease, opacity 0.2s ease;
+            max-width: 20px;
+            overflow: hidden;
+            transition: transform 0.28s ease, opacity 0.2s ease, max-width 0.28s ease;
             flex-shrink: 0;
         }
 
@@ -413,12 +436,16 @@
                 </div>
             </a>
 
-            <nav class="flex-1 px-3 py-4 space-y-1.5">
+            <nav class="sidebar-nav px-3 py-4 space-y-1.5">
                 <div class="nav-section-title">Menu Utama</div>
                 <ul class="space-y-1">
                     @php
                         $u = Auth::user();
                         $hasMasterMenu = $u->hasMenuAccess('siswa') || $u->hasMenuAccess('cetak_qr') || $u->hasMenuAccess('wali_kelas') || $u->hasMenuAccess('kelas') || $u->hasMenuAccess('tahun_ajaran') || $u->hasMenuAccess('jadwal_mengajar');
+                        $hasUjianMenu = $u->hasMenuAccess('ujian_periode') || $u->hasMenuAccess('ujian_jadwal') || $u->hasMenuAccess('ujian_kartu') || $u->hasMenuAccess('ujian_bank_soal') || $u->hasMenuAccess('ujian_berita_acara') || $u->hasMenuAccess('ujian_koreksi') || $u->hasMenuAccess('ujian_rekap_nilai');
+                        $hasTugasMenu = $u->hasMenuAccess('akademik_tugas');
+                        $hasRaporMenu = $u->hasMenuAccess('akademik_bobot') || $u->hasMenuAccess('erapor') || $u->hasMenuAccess('akademik_kalkulator');
+                        $hasAkademikMenu = $hasTugasMenu || $hasRaporMenu;
                     @endphp
 
                     @if($u->hasMenuAccess('dashboard'))
@@ -488,7 +515,7 @@
                         </li>
                     @endif
 
-                    @if($hasMasterMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
+                    @if($hasMasterMenu || $hasUjianMenu || $hasAkademikMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
                         <div class="nav-section-title pt-3">Manajemen Data</div>
                     @endif
 
@@ -524,6 +551,81 @@
                         </li>
                     @endif
 
+                    @if($hasUjianMenu)
+                        <li>
+                            <button type="button" class="nav-link {{ is_parent_active(['ujian']) }}" title="Ujian & Evaluasi" onclick="toggleSubMenu('ujian-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-file-pen nav-icon"></i>
+                                    <span class="nav-label">Ujian &amp; CBT</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="ujian-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('ujian_periode'))
+                                    <li><a href="{{ route('ujian.periode-ruang') }}" class="submenu-link {{ is_active('ujian.periode-ruang') }}">Periode &amp; Ruang</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('ujian_jadwal'))
+                                    <li><a href="{{ route('ujian.jadwal') }}" class="submenu-link {{ is_active('ujian.jadwal') }}">Jadwal Ujian</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('ujian_kartu'))
+                                    <li><a href="{{ route('ujian.kartu') }}" class="submenu-link {{ is_active('ujian.kartu') }}">Kartu Peserta</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('ujian_bank_soal'))
+                                    <li><a href="{{ route('ujian.bank-soal') }}" class="submenu-link {{ is_active('ujian.bank-soal') }}">Bank Soal (CBT)</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('ujian_berita_acara'))
+                                    <li><a href="{{ route('ujian.berita-acara') }}" class="submenu-link {{ is_active('ujian.berita-acara') }}">Berita Acara</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('ujian_koreksi'))
+                                    <li><a href="{{ route('ujian.koreksi') }}" class="submenu-link {{ is_active('ujian.koreksi') }}">Koreksi &amp; Nilai</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('ujian_rekap_nilai'))
+                                    <li><a href="{{ route('ujian.rekap-nilai') }}" class="submenu-link {{ is_active('ujian.rekap-nilai') }}">Rekap Nilai</a></li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
+                    @if($hasTugasMenu)
+                        <li>
+                            <button type="button" class="nav-link {{ request()->is('akademik/e-tugas*') ? 'active' : '' }}" title="e-Tugas" onclick="toggleSubMenu('tugas-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-clipboard-list nav-icon"></i>
+                                    <span class="nav-label">e-Tugas</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="tugas-submenu" class="submenu mt-1 space-y-1">
+                                <li><a href="{{ route('akademik.e-tugas') }}" class="submenu-link {{ is_active('akademik.e-tugas') }}">Kelola Tugas</a></li>
+                                <li><a href="{{ route('akademik.e-tugas.soal') }}" class="submenu-link {{ is_active('akademik.e-tugas.soal') }}">Soal e-Tugas</a></li>
+                                <li><a href="{{ route('akademik.e-tugas.penilaian') }}" class="submenu-link {{ is_active('akademik.e-tugas.penilaian') }}">Pengumpulan &amp; Nilai</a></li>
+                            </ul>
+                        </li>
+                    @endif
+
+                    @if($hasRaporMenu)
+                        <li>
+                            <button type="button" class="nav-link {{ request()->is('akademik/bobot-nilai*', 'akademik/kalkulator*', 'erapor*') ? 'active' : '' }}" title="Rapor & Nilai" onclick="toggleSubMenu('rapor-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-award nav-icon"></i>
+                                    <span class="nav-label">Rapor &amp; Nilai</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="rapor-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('akademik_bobot'))
+                                    <li><a href="{{ route('akademik.bobot-nilai') }}" class="submenu-link {{ is_active('akademik.bobot-nilai') }}">Atur Bobot Nilai</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('erapor'))
+                                    <li><a href="{{ route('erapor.index') }}" class="submenu-link {{ is_active('erapor.index') }}">e-Rapor</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('akademik_kalkulator'))
+                                    <li><a href="{{ route('akademik.kalkulator') }}" class="submenu-link {{ is_active('akademik.kalkulator') }}">Kalkulator Nilai</a></li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
                     @if($u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
                         <li>
                             <button type="button" class="nav-link {{ is_parent_active(['users', 'pengaturan-umum', 'pengumuman', 'log-aktivitas']) }}" title="Pengaturan" onclick="toggleSubMenu('pengaturan-submenu', this)">
@@ -549,18 +651,6 @@
                     @endif
                 </ul>
             </nav>
-
-            <div class="mt-auto p-3 border-t border-sky-200/70">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="nav-link text-rose-600 hover:bg-rose-50 hover:text-rose-700" title="Logout">
-                        <span class="nav-link-inner">
-                            <i class="fas fa-right-from-bracket nav-icon"></i>
-                            <span class="nav-label">Logout</span>
-                        </span>
-                    </button>
-                </form>
-            </div>
 
             <div class="sidebar-wave" aria-hidden="true">
                 <svg viewBox="0 0 300 120" preserveAspectRatio="none" class="w-full h-24">

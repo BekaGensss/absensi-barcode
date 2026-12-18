@@ -17,6 +17,7 @@ class Siswa extends Model
         'nisn',
         'email',
         'qr_code_path',
+        'foto',
         'kelas_id',
     ];
 

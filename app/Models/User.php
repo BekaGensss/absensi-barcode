@@ -33,6 +33,17 @@ class User extends Authenticatable
         'jadwal_mengajar' => 'Mapel & Jadwal Mengajar',
         'absen_kelas' => 'Absen Kelas Manual',
         'pengumuman' => 'Pengumuman',
+        'ujian_periode' => 'Ujian: Periode & Ruang',
+        'ujian_jadwal' => 'Ujian: Jadwal Ujian',
+        'ujian_kartu' => 'Ujian: Kartu Peserta',
+        'ujian_bank_soal' => 'Ujian: Bank Soal (CBT)',
+        'ujian_berita_acara' => 'Ujian: Berita Acara',
+        'ujian_koreksi' => 'Ujian: Koreksi & Nilai',
+        'ujian_rekap_nilai' => 'Ujian: Rekap Nilai',
+        'akademik_tugas' => 'Akademik: e-Tugas',
+        'akademik_bobot' => 'Akademik: Atur Bobot Nilai',
+        'erapor' => 'Akademik: e-Rapor',
+        'akademik_kalkulator' => 'Akademik: Kalkulator Nilai',
     ];
 
     public const DEFAULT_NON_ADMIN_MENUS = [

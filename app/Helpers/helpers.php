@@ -17,3 +17,13 @@ if (! function_exists('is_parent_active')) {
         return '';
     }
 }
+
+if (! function_exists('formatNilai')) {
+    function formatNilai($val): string {
+        $num = round((float) $val, 2);
+        if ($num == (int) $num) {
+            return (string) (int) $num;
+        }
+        return rtrim(rtrim(number_format($num, 2, ',', ''), '0'), ',');
+    }
+}

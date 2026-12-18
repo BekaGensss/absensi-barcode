@@ -59,7 +59,7 @@
 
     {{-- Form Card --}}
     <div class="panel-card">
-        <form action="{{ route('siswa.store') }}" method="POST" class="space-y-5">
+        <form action="{{ route('siswa.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
             @csrf
 
             <div>
@@ -117,6 +117,15 @@
                     </select>
                 </div>
                 @error('kelas_id')
+                    <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div>
+                <label for="foto" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Pas Foto Siswa (Opsional)</label>
+                <input type="file" name="foto" id="foto" accept="image/png,image/jpeg,image/webp"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-700 hover:file:bg-sky-200">
+                @error('foto')
                     <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
                 @enderror
             </div>
