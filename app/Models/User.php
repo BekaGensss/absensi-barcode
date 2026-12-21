@@ -44,6 +44,12 @@ class User extends Authenticatable
         'akademik_bobot' => 'Akademik: Atur Bobot Nilai',
         'erapor' => 'Akademik: e-Rapor',
         'akademik_kalkulator' => 'Akademik: Kalkulator Nilai',
+        'prakerin_dudi' => 'e-Prakerin: Mitra DUDI',
+        'prakerin_penempatan' => 'e-Prakerin: Penempatan PKL',
+        'prakerin_jurnal' => 'e-Prakerin: Jurnal & Absen PKL',
+        'prakerin_nilai' => 'e-Prakerin: Nilai & Sertifikat PKL',
+        'prakerin_surat' => 'e-Prakerin: Pengaturan Surat',
+        'prakerin_sertifikat' => 'e-Prakerin: Pengaturan Sertifikat Sekolah',
     ];
 
     public const DEFAULT_NON_ADMIN_MENUS = [
@@ -59,6 +65,7 @@ class User extends Authenticatable
         'password',
         'role',
         'menu_permissions',
+        'ttd_digital',
         'telegram_chat_id', // Baris yang ditambahkan
     ];
 

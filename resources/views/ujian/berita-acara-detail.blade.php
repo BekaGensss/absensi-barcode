@@ -77,7 +77,7 @@
                                         <option value="{{ $opt }}" {{ $st === $opt ? 'selected' : '' }}>{{ $opt }}</option>
                                     @endforeach
                                 </select>
-                                <input type="text" name="keterangan[{{ $ps->id }}]" value="{{ $abs?->keterangan }}" {{ $isFinal ? 'disabled' : '' }} placeholder="Catatan..." class="w-32 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-slate-50">
+                                <textarea name="keterangan[{{ $ps->id }}]" rows="2" {{ $isFinal ? 'disabled' : '' }} placeholder="Catatan pengawas..." class="w-full sm:w-64 rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-400 outline-none leading-relaxed">{{ $abs?->keterangan }}</textarea>
                             </div>
                         </div>
                     @empty

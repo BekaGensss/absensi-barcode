@@ -29,16 +29,15 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('auth-strict', function (Request $request) {
-            $email = strtolower((string) $request->input('email', ''));
-            return Limit::perMinute(10)->by($request->ip() . '|' . $email);
+            return Limit::none();
         });
 
         RateLimiter::for('public-absen', function (Request $request) {
-            return Limit::perMinute(25)->by($request->ip());
+            return Limit::none();
         });
 
         RateLimiter::for('sensitive-write', function (Request $request) {
-            return Limit::perMinute(40)->by($request->user()?->id ?: $request->ip());
+            return Limit::none();
         });
 
         $this->routes(function () {

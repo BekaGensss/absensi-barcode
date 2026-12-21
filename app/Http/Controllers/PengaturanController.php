@@ -95,15 +95,40 @@ class PengaturanController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:8|confirmed',
+            'ttd_file' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'ttd_canvas' => 'nullable|string',
         ]);
 
         $user->name = $request->name;
         $user->email = $request->email;
-        
+
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
         }
-        
+
+        if ($request->boolean('hapus_ttd')) {
+            if ($user->ttd_digital && file_exists(public_path($user->ttd_digital))) {
+                @unlink(public_path($user->ttd_digital));
+            }
+            $user->ttd_digital = null;
+        } elseif ($request->hasFile('ttd_file')) {
+            $dir = public_path('uploads/ttd');
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $file = $request->file('ttd_file');
+            $filename = 'ttd_user_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $user->ttd_digital = 'uploads/ttd/' . $filename;
+        } elseif (!empty($request->ttd_canvas) && str_starts_with($request->ttd_canvas, 'data:image/png;base64,')) {
+            $dir = public_path('uploads/ttd');
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            $pngData = base64_decode(substr($request->ttd_canvas, strlen('data:image/png;base64,')));
+            if ($pngData !== false) {
+                $filename = 'ttd_user_' . $user->id . '_' . time() . '.png';
+                file_put_contents($dir . '/' . $filename, $pngData);
+                $user->ttd_digital = 'uploads/ttd/' . $filename;
+            }
+        }
+
         $user->save();
 
         return redirect()->route('profil')->with('success', 'Profil berhasil diperbarui.');

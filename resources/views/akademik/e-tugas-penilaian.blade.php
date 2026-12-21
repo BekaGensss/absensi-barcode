@@ -107,8 +107,8 @@
                                         class="w-24 rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-extrabold text-sky-700 bg-slate-50 text-center">
                                 </td>
                                 <td class="px-5 py-3.5">
-                                    <input type="text" name="catatan[{{ $s->id }}]" value="{{ $nt?->catatan }}" placeholder="Catatan guru..."
-                                        class="w-full min-w-[180px] rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-slate-50">
+                                    <textarea name="catatan[{{ $s->id }}]" rows="2" placeholder="Tulis catatan guru..."
+                                        class="w-full min-w-[240px] rounded-xl border border-slate-200 px-3 py-2 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-400 outline-none leading-relaxed">{{ $nt?->catatan }}</textarea>
                                 </td>
                             </tr>
                         @empty

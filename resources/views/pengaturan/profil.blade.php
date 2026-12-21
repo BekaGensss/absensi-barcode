@@ -76,7 +76,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {{-- Form Edit Profil --}}
         <div class="panel-card lg:col-span-8">
-            <form action="{{ route('profil.update') }}" method="POST" class="space-y-5">
+            <form id="profilForm" action="{{ route('profil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -158,6 +158,42 @@
                     </div>
                 </div>
 
+                <div class="pt-4 border-t border-slate-100 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-800">Tanda Tangan Digital Guru / Pembimbing</h2>
+                            <p class="text-xs text-slate-500">Gambar langsung di kanvas atau upload PNG transparan. Otomatis tampil di Sertifikat PKL siswa bimbingan Anda.</p>
+                        </div>
+                        @if($user->ttd_digital && file_exists(public_path($user->ttd_digital)))
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 cursor-pointer">
+                                <input type="checkbox" name="hapus_ttd" value="1" class="rounded text-rose-600">
+                                Hapus TTD
+                            </label>
+                        @endif
+                    </div>
+
+                    @if($user->ttd_digital && file_exists(public_path($user->ttd_digital)))
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 inline-block">
+                            <div class="text-[11px] font-bold text-slate-500 mb-1">TTD Tersimpan Saat Ini:</div>
+                            <img src="{{ asset($user->ttd_digital) }}" alt="TTD Digital" class="h-16 object-contain">
+                        </div>
+                    @endif
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600">Gambar Tanda Tangan (Signature Pad):</span>
+                            <button type="button" id="clearProfilTtd" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200">Bersihkan Kanvas</button>
+                        </div>
+                        <canvas id="profilTtdCanvas" width="460" height="140" class="w-full max-w-[460px] h-36 rounded-xl border-2 border-dashed border-sky-300 bg-white cursor-crosshair touch-none"></canvas>
+                        <input type="hidden" name="ttd_canvas" id="profilTtdInput">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Atau Upload Gambar TTD (PNG/JPG)</label>
+                        <input type="file" name="ttd_file" accept=".png,.jpg,.jpeg" class="text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-700">
+                    </div>
+                </div>
+
                 <div class="pt-3 flex justify-end">
                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
                         <i class="fas fa-save"></i>
@@ -189,4 +225,66 @@
         </div>
     </div>
 </div>
+
+<script>
+(function () {
+    const canvas = document.getElementById('profilTtdCanvas');
+    const hiddenInput = document.getElementById('profilTtdInput');
+    const clearBtn = document.getElementById('clearProfilTtd');
+    const form = document.getElementById('profilForm');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#0f172a';
+    let drawing = false;
+    let hasDrawn = false;
+
+    function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+
+    function start(e) {
+        drawing = true;
+        hasDrawn = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        e.preventDefault();
+    }
+    function move(e) {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        e.preventDefault();
+    }
+    function end() { drawing = false; }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false });
+    canvas.addEventListener('touchmove', move, { passive: false });
+    canvas.addEventListener('touchend', end);
+
+    clearBtn.addEventListener('click', function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasDrawn = false;
+        hiddenInput.value = '';
+    });
+
+    form.addEventListener('submit', function () {
+        if (hasDrawn) {
+            hiddenInput.value = canvas.toDataURL('image/png');
+        }
+    });
+})();
+</script>
 @endsection

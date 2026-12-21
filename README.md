@@ -112,7 +112,15 @@
 * **Kalkulator Nilai (`/akademik/kalkulator`):** Simulasi perhitungan nilai akhir berdasarkan komponen bobot aktif.
 * **e-Rapor (`/erapor`):** Tarik nilai UTS/UAS dari modul CBT dan rata-rata e-Tugas secara otomatis per kelas & mapel, berikan catatan wali kelas, dan cetak **e-Rapor PDF**.
 
-### 5. Master Data, Branding & Kontrol Admin
+### 5. e-Prakerin (PKL — Praktek Kerja Lapangan)
+* **Mitra DUDI (`/prakerin/dudi`):** Kelola perusahaan/instansi mitra, bidang usaha, alamat, kontak, pembimbing lapangan, dan kuota.
+* **Penempatan PKL (`/prakerin/penempatan`):** Penempatan siswa satu per satu atau **massal per kelas**, filter otomatis siswa bimbingan per guru, persetujuan pengajuan tempat PKL mandiri dari siswa (`Setujui`/`Tolak`), serta cetak **Surat Pengantar PKL (PDF)**.
+* **Jurnal & Absen PKL (`/prakerin/jurnal`):** Monitoring absen & kegiatan harian PKL dengan kolom komentar lega (`textarea`) serta tombol **ACC satu per satu** maupun **ACC Semua Menunggu**.
+* **Nilai & Sertifikat PKL (`/prakerin/nilai`):** Input nilai Sikap (30%), Kompetensi DUDI (50%), dan Jurnal Harian (20%), otomatis menghitung Nilai Akhir & Predikat, dan cetak **Sertifikat PKL PDF (A4 Landscape Full-Bleed)**.
+* **Pengaturan Surat & Pengaturan Sertifikat Sekolah:** Kustomisasi logo kop surat, teks surat pengantar, **9 pilihan motif sertifikat** (termasuk **3 bingkai Batik Nusantara & Royal Guilloche eksklusif**), tanggal Bahasa Indonesia penuh, **TTD Digital (Signature Pad / Upload PNG)** Kepala Sekolah & tiap Guru (di Profil), serta **QR Code Verifikasi Keaslian** (`/verifikasi-sertifikat/{id}`).
+* **Portal Siswa PKL (`/prakerin-siswa`):** Pencarian via NISN/Nama untuk mengajukan tempat PKL baru, mengunduh Surat Pengantar PDF setelah disetujui, mengisi jurnal & absen harian PKL, serta mengunduh Sertifikat PDF.
+
+### 6. Master Data, Branding & Kontrol Admin
 * **Data Master:** Siswa (Kelas X, XI, XII + foto), Cetak Kartu QR Massal, Wali Kelas, Kelas, Tahun Ajaran, serta Mapel & Jadwal Mengajar.
 * **Navigasi Sidebar Profesional:** Header logo & nama sekolah (`SMK TEKNIK INFORMATIKA / SISKO`) tetap di atas saat menu di-scroll, serta animasi buka/tutup sidebar yang mulus.
 * **Hak Akses Menu Dinamis (ON/OFF):** Pengaturan akses fitur per akun Wali Kelas & Guru, broadcast pengumuman SMTP Gmail, dan Log Aktivitas sistem.
@@ -135,7 +143,8 @@ flowchart LR
         UC5(["Koreksi Ujian, Berita Acara & Rekap PDF/CSV/Excel"])
         UC6(["Kelola e-Tugas, Soal Tugas & Pengumpulan/Nilai"])
         UC7(["Atur Bobot Fleksibel, Kalkulator & Cetak e-Rapor PDF"])
-        UC8(["Dashboard Siswa, Kerjakan CBT & Kerjakan e-Tugas"])
+        UC8(["Kelola e-Prakerin (DUDI, Penempatan, Jurnal, Nilai, Surat & Sertifikat)"])
+        UC9(["Dashboard Siswa, Ujian CBT, e-Tugas & Portal PKL"])
     end
 
     Admin --> UC1
@@ -145,14 +154,16 @@ flowchart LR
     Admin --> UC5
     Admin --> UC6
     Admin --> UC7
+    Admin --> UC8
 
     Wali --> UC3
     Wali --> UC4
     Wali --> UC5
     Wali --> UC6
     Wali --> UC7
+    Wali --> UC8
 
-    Siswa --> UC8
+    Siswa --> UC9
 ```
 
 ### Ringkasan Aktor & Peran
@@ -287,6 +298,9 @@ php artisan db:seed
 | **e-Tugas** | `GET /akademik/e-tugas`, `GET /akademik/e-tugas/soal`, `GET /akademik/e-tugas/penilaian` | Kelola tugas, soal tugas, & penilaian |
 | **Portal e-Tugas Siswa** | `GET /tugas-siswa/{tugas}`, `POST /tugas-siswa/{tugas}` | Pengerjaan PG/Esai & pengumpulan file |
 | **Rapor & Nilai** | `GET /akademik/bobot-nilai`, `GET /akademik/kalkulator`, `GET /erapor`, `GET /erapor/cetak/{siswa}` | Bobot fleksibel, kalkulator, & e-Rapor PDF |
+| **e-Prakerin (PKL)** | `GET /prakerin/dudi`, `/prakerin/penempatan`, `/prakerin/jurnal`, `/prakerin/nilai`, `/prakerin/pengaturan-surat`, `/prakerin/pengaturan-sertifikat` | DUDI, penempatan, jurnal, nilai, & template PDF |
+| **Portal PKL & Verifikasi** | `GET /prakerin-siswa`, `POST /prakerin-siswa/ajukan`, `GET /verifikasi-sertifikat/{penempatan}` | Pengajuan PKL, jurnal siswa, & cek QR sertifikat |
+| **Profil & TTD Digital** | `GET /profil`, `PUT /profil/update` | Update profil, password, & TTD digital guru |
 | **Pengaturan** | `RESOURCE /users`, `GET/PUT /pengaturan-umum`, `RESOURCE /pengumuman`, `GET /log-aktivitas` | User, branding, SMTP email, & log |
 
 ---
@@ -298,17 +312,19 @@ php artisan db:seed
    - `Content-Security-Policy` ketat penuh di mode `production` (`object-src 'none'`, `frame-ancestors 'self'`, `base-uri 'self'`, `form-action 'self'`).
 2. **Anti-Bot & Web Application Firewall ([`AntiBotAndWafMiddleware.php`](app/Http/Middleware/AntiBotAndWafMiddleware.php))**
    - Memblokir (`HTTP 403`) scanner otomatis (`sqlmap`, `nikto`, `nuclei`, `hydra`, dll.), payload SQLi, XSS, null byte, dan path traversal `../../`, serta honeypot anti-bot di form login.
-3. **Rate Limiting ([`RouteServiceProvider.php`](app/Providers/RouteServiceProvider.php))**
-   - `auth-strict` (10/menit), `public-absen` (25/menit), dan `sensitive-write` (40/menit).
+3. **Akses Serentak Tanpa Limit ([`RouteServiceProvider.php`](app/Providers/RouteServiceProvider.php))**
+   - `auth-strict`, `public-absen`, dan `sensitive-write` dikonfigurasi `Limit::none()` agar ribuan siswa dalam satu jaringan WiFi sekolah dan banyak guru dapat login, absen QR, mengerjakan CBT, serta mengirim tugas secara serentak tanpa terkena blokir *rate limit*.
 4. **Session, CSRF & Proteksi File**
    - Session terenkripsi (`'encrypt' => true`), cookie `http_only`, CSRF pada seluruh form, Eloquent parameter binding, serta [`public/.htaccess`](public/.htaccess) untuk memblokir akses langsung file sensitif.
 
 ---
 
-## Status Modul
+## Status Modul & Roadmap
 
 - [x] **Presensi QR Code & Absensi Kelas:** Scan QR harian, deteksi keterlambatan WIB, absen manual, dan verifikasi izin.
 - [x] **Data Master & Penjadwalan:** Siswa (X/XI/XII), Cetak QR Massal, Kelas, Wali Kelas, Tahun Ajaran, dan Jadwal Mengajar.
 - [x] **Modul Ujian & CBT:** Periode/Ruang, Jadwal & Token, Kartu Peserta + Foto, Bank Soal (A–J & Esai), Portal Ujian + Bukti PDF, Berita Acara, Koreksi, dan Rekap PDF/CSV/Excel.
 - [x] **Modul e-Tugas:** Kelola Tugas, Soal e-Tugas, Pengumpulan & Nilai (dengan detail jawaban), serta Portal Pengerjaan Horizontal Siswa.
 - [x] **Modul Rapor & Nilai:** Bobot Penilaian Fleksibel, Kalkulator Nilai, dan e-Rapor PDF terintegrasi.
+- [x] **Modul e-Prakerin (PKL):** Mitra DUDI, Penempatan satu/massal & pengajuan mandiri siswa, Jurnal & Absen PKL, Nilai & Sertifikat Batik/Eksklusif full-bleed, Pengaturan Surat & Sertifikat, TTD Digital (Kepala Sekolah & Guru), serta QR Code Verifikasi Keaslian.
+- [ ] **Modul Kelulusan Murid (Pengumuman & SKL):** Pengelolaan status kelulusan siswa tingkat akhir, pengecekan kelulusan mandiri via NISN, dan cetak Surat Keterangan Lulus (SKL) PDF.

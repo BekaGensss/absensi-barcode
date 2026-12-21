@@ -445,6 +445,7 @@
                         $hasUjianMenu = $u->hasMenuAccess('ujian_periode') || $u->hasMenuAccess('ujian_jadwal') || $u->hasMenuAccess('ujian_kartu') || $u->hasMenuAccess('ujian_bank_soal') || $u->hasMenuAccess('ujian_berita_acara') || $u->hasMenuAccess('ujian_koreksi') || $u->hasMenuAccess('ujian_rekap_nilai');
                         $hasTugasMenu = $u->hasMenuAccess('akademik_tugas');
                         $hasRaporMenu = $u->hasMenuAccess('akademik_bobot') || $u->hasMenuAccess('erapor') || $u->hasMenuAccess('akademik_kalkulator');
+                        $hasPrakerinMenu = $u->hasMenuAccess('prakerin_dudi') || $u->hasMenuAccess('prakerin_penempatan') || $u->hasMenuAccess('prakerin_jurnal') || $u->hasMenuAccess('prakerin_nilai') || $u->hasMenuAccess('prakerin_surat') || $u->hasMenuAccess('prakerin_sertifikat');
                         $hasAkademikMenu = $hasTugasMenu || $hasRaporMenu;
                     @endphp
 
@@ -515,7 +516,7 @@
                         </li>
                     @endif
 
-                    @if($hasMasterMenu || $hasUjianMenu || $hasAkademikMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
+                    @if($hasMasterMenu || $hasUjianMenu || $hasAkademikMenu || $hasPrakerinMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
                         <div class="nav-section-title pt-3">Manajemen Data</div>
                     @endif
 
@@ -621,6 +622,38 @@
                                 @endif
                                 @if($u->hasMenuAccess('akademik_kalkulator'))
                                     <li><a href="{{ route('akademik.kalkulator') }}" class="submenu-link {{ is_active('akademik.kalkulator') }}">Kalkulator Nilai</a></li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
+                    @if($hasPrakerinMenu)
+                        <li>
+                            <button type="button" class="nav-link {{ request()->is('prakerin/*') ? 'active' : '' }}" title="e-Prakerin" onclick="toggleSubMenu('prakerin-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-briefcase nav-icon"></i>
+                                    <span class="nav-label">e-Prakerin</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="prakerin-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('prakerin_dudi'))
+                                    <li><a href="{{ route('prakerin.dudi') }}" class="submenu-link {{ is_active('prakerin.dudi') }}">Mitra DUDI</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('prakerin_penempatan'))
+                                    <li><a href="{{ route('prakerin.penempatan') }}" class="submenu-link {{ is_active('prakerin.penempatan') }}">Penempatan PKL</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('prakerin_jurnal'))
+                                    <li><a href="{{ route('prakerin.jurnal') }}" class="submenu-link {{ is_active('prakerin.jurnal') }}">Jurnal &amp; Absen PKL</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('prakerin_nilai'))
+                                    <li><a href="{{ route('prakerin.nilai') }}" class="submenu-link {{ is_active('prakerin.nilai') }}">Nilai &amp; Sertifikat</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('prakerin_surat'))
+                                    <li><a href="{{ route('prakerin.pengaturan-surat') }}" class="submenu-link {{ is_active('prakerin.pengaturan-surat') }}">Pengaturan Surat</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('prakerin_sertifikat'))
+                                    <li><a href="{{ route('prakerin.pengaturan-sertifikat') }}" class="submenu-link {{ is_active('prakerin.pengaturan-sertifikat') }}">Pengaturan Sertifikat</a></li>
                                 @endif
                             </ul>
                         </li>

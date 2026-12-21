@@ -67,6 +67,11 @@
                         </div>
                     </div>
                 </div>
+                <div class="shrink-0">
+                    <a href="{{ route('prakerin.siswa.portal', ['nisn' => $siswa->nisn]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-sky-700 font-extrabold text-xs shadow-md hover:bg-sky-50 transition">
+                        <i class="fas fa-briefcase"></i> Portal e-Prakerin (PKL)
+                    </a>
+                </div>
             </div>
         </header>
 

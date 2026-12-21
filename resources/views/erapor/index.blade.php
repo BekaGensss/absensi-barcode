@@ -119,8 +119,8 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
-                                    <input type="text" name="catatan_guru[{{ $s->id }}]" value="{{ $nr?->catatan_guru }}" placeholder="Catatan..."
-                                        class="w-36 rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs bg-slate-50">
+                                    <textarea name="catatan_guru[{{ $s->id }}]" rows="2" placeholder="Tulis catatan wali kelas / guru..."
+                                        class="w-full min-w-[240px] rounded-xl border border-slate-200 px-3 py-2 text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-400 outline-none leading-relaxed">{{ $nr?->catatan_guru }}</textarea>
                                 </td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <a href="{{ route('erapor.cetak', $s->id) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold whitespace-nowrap transition">
