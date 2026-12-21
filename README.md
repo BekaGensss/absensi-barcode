@@ -5,9 +5,9 @@
 
   <p>
     <img src="https://img.shields.io/badge/DEVELOPER-BARA%20KUSUMA-09090B?style=for-the-badge&logo=github&logoColor=F59E0B&labelColor=18181B&color=D97706" alt="Developer: BARA KUSUMA" />
-    <img src="https://img.shields.io/badge/Status-Production%20Ready-10B981?style=for-the-badge" alt="Status: Production Ready" />
-    <img src="https://img.shields.io/badge/Laravel-10.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 10" />
-    <img src="https://img.shields.io/badge/PHP-8.1%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.1+" />
+    <img src="https://img.shields.io/badge/Status-Tahap%20Pengembangan-F59E0B?style=for-the-badge" alt="Status: Tahap Pengembangan" />
+    <img src="https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12" />
+    <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3+" />
     <img src="https://img.shields.io/badge/Tailwind%20CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3.4" />
     <img src="https://img.shields.io/badge/Timezone-Asia%2FJakarta%20(WIB)-0EA5E9?style=for-the-badge" alt="Asia/Jakarta WIB" />
   </p>
@@ -23,7 +23,7 @@
 
 ---
 
-**SISKO (Sistem Informasi Sekolah)** adalah aplikasi web berbasis **Laravel 10 + MySQL** untuk pengelolaan operasional sekolah menengah kejuruan secara terpadu: mulai dari **Absen QR Code & Absen GPS Radius Sekolah**, **Absen Kelas & Verifikasi Izin**, **Portal Murid Terlindungi**, **Ujian & CBT (Tryout, UTS, UAS, Remedial)**, **e-Tugas (PG/Esai & Upload File)**, **Rapor & Nilai Akhir (Bobot Fleksibel, Kalkulator, Ekstrakurikuler, e-Rapor PDF)**, **e-Prakerin (PKL)**, hingga **Kelulusan, Surat Keterangan Lulus (SKL) PDF, Arsip Data Alumni, dan Verifikasi QR Publik untuk HRD**.
+**SISKO (Sistem Informasi Sekolah)** adalah aplikasi web berbasis **Laravel 12 + MySQL** untuk pengelolaan operasional sekolah menengah kejuruan secara terpadu: mulai dari **Absen QR Code & Absen GPS Radius Sekolah**, **Absen Kelas & Verifikasi Izin**, **Portal Murid Terlindungi**, **Ujian & CBT (Tryout, UTS, UAS, Remedial)**, **e-Tugas (PG/Esai & Upload File)**, **Rapor & Nilai Akhir (Bobot Fleksibel, Kalkulator, Ekstrakurikuler, e-Rapor PDF)**, **e-Prakerin (PKL)**, hingga **Kelulusan, Surat Keterangan Lulus (SKL) PDF, Arsip Data Alumni, dan Verifikasi QR Publik**.
 
 ---
 
@@ -44,7 +44,7 @@
 ## Arsitektur Sistem
 
 ```text
-[Admin Utama / Wali Kelas & Guru / Murid Aktif / HRD (Verifikasi QR)]
+[Admin Utama / Wali Kelas & Guru / Murid Aktif / Verifikasi Publik (QR)]
                       │
                       ▼
 ┌──────────────────────────────────────────────────────────────────┐
@@ -59,7 +59,7 @@
                       │
                       ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│  Laravel 10 Application Core (PHP 8.1+ & MySQL)                  │
+│  Laravel 12 Application Core (PHP 8.3+ & MySQL)                  │
 │  • Presensi QR & GPS     -> Scan QR, Radar Peta GPS, Deteksi     │
 │                             Radius & IP Perangkat, Izin/Sakit    │
 │  • Portal Murid Terpadu  -> Login NISN+Tgl Lahir, Dashboard,     │
@@ -73,7 +73,7 @@
 │  • e-Prakerin (PKL)      -> DUDI, Penempatan, Jurnal, Nilai,     │
 │                             Surat & Sertifikat Batik/TTD Digital │
 │  • Kelulusan & Alumni    -> Data Kelulusan, SKL PDF + Stempel +  │
-│                             QR HRD, Arsip Alumni Per Angkatan    │
+│                             QR Publik, Arsip Alumni Per Angkatan │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -83,7 +83,7 @@
 
 | Komponen | Teknologi / Paket | Kegunaan |
 | :--- | :--- | :--- |
-| **Backend Framework** | Laravel 10.x (PHP 8.1+) | Routing, Eloquent ORM, Auth, Middleware, Mailer, Rate Limiter |
+| **Backend Framework** | Laravel 12.x (PHP 8.3+) | Routing, Eloquent ORM, Auth, Middleware, Mailer, Rate Limiter |
 | **Database** | MySQL / MariaDB (Laragon) | Penyimpanan data siswa, alumni, presensi GPS/QR, CBT, tugas, PKL, & rapor |
 | **Frontend & Styling** | Blade Templates, Tailwind CSS 3.4, Bootstrap 5.2 | Antarmuka responsif, sidebar seragam Admin/Guru/Murid, kartu, & tabel |
 | **Build Tool** | Vite 5.0 (`laravel-vite-plugin`) | Bundling aset CSS/JS modern |
@@ -143,12 +143,12 @@
 
 ### 7. Kelulusan, SKL Resmi & Arsip Data Alumni
 * **Data Kelulusan (`/kelulusan`):** Tarik rata-rata nilai dari e-Rapor, tetapkan status (`LULUS` / `TIDAK LULUS` / `DITUNDA`), atur nomor SKL, berikan ucapan/pesan personal per anak, aksi massal **Luluskan Semua**, serta **Arsipkan ke Alumni** (paginasi maksimal 20/halaman `< 1 2 >` + pencarian).
-* **Data Alumni (`/kelulusan/alumni`):** Arsip lulusan per **Tahun Lulus / Angkatan** (mis. Angkatan 2019, 2026) yang terpisah dari kelas aktif sehingga kelas siap menerima kenaikan kelas & murid baru tanpa tercampur alumni. Admin tetap dapat mencetak ulang SKL alumni & membuka link verifikasi HRD kapan saja.
+* **Data Alumni (`/kelulusan/alumni`):** Arsip lulusan per **Tahun Lulus / Angkatan** (mis. Angkatan 2019, 2026) yang terpisah dari kelas aktif sehingga kelas siap menerima kenaikan kelas & murid baru tanpa tercampur alumni. Admin tetap dapat mencetak ulang SKL alumni & membuka link verifikasi publik kapan saja.
 * **Pengaturan SKL (`/kelulusan/pengaturan-skl`):** Saklar buka/tutup pengumuman kelulusan, saklar **Blokir Login Alumni (ON/OFF)**, pengaturan **NPSN Sekolah**, **Program Keahlian Default**, prefix nomor SKL, tanggal & kota penetapan, redaksi SKL, ucapan selamat/motivasi, dan opsi lampiran nilai halaman 2.
 * **PDF SKL Resmi:** Format hitam-putih `Helvetica, Arial, sans-serif` (margin presisi anti-terpotong):
   * **Halaman 1:** Kop Sekolah + NPSN, Nomor SKL, Identitas SMK Lengkap (Nama, TTL, Nama Orang Tua/Wali, NIS/NISN, Program/Konsentrasi Keahlian, Kelas/Tahun Ajaran, Rata-Rata Nilai), kotak `DINYATAKAN: LULUS`, redaksi resmi masa berlaku SKL, QR Code Verifikasi, **Stempel Resmi Sekolah PNG transparan** menempel pada **TTD Kepala Sekolah**, dan tanggal penetapan.
   * **Halaman 2 (Opsional):** Lampiran Daftar Nilai dengan query `DISTINCT` per mata pelajaran (tanpa duplikasi).
-* **Verifikasi Publik HRD & Rekrutmen (`/verifikasi-skl/{kelulusan}`):** Halaman publik tanpa login hasil scan QR Code yang menampilkan bukti keaslian lulusan (Nomor SKL, Nama, NISN, Kelas, Program Keahlian, Angkatan/Tahun Ajaran, Status Kelulusan, dan Tanggal Penetapan) tanpa membocorkan rincian nilai.
+* **Verifikasi Publik (`/verifikasi-skl/{kelulusan}`):** Halaman publik tanpa login hasil scan QR Code yang menampilkan bukti keaslian lulusan (Nomor SKL, Nama, NISN, Kelas, Program Keahlian, Angkatan/Tahun Ajaran, Status Kelulusan, dan Tanggal Penetapan) tanpa membocorkan rincian nilai.
 
 ### 8. Master Data, Isolasi Kelas Guru & Kontrol Admin
 * **Data Master:** Siswa aktif (Kelas X, XI, XII + foto + identitas SMK), Cetak Kartu QR Massal, Wali Kelas, Kelas, Tahun Ajaran, serta Mapel & Jadwal Mengajar.
@@ -164,7 +164,7 @@ flowchart LR
     Admin(["Admin Utama"])
     Wali(["Wali Kelas / Guru"])
     Murid(["Murid Aktif"])
-    HRD(["HRD / Rekrutmen"])
+    Publik(["Publik (Verifikasi QR)"])
 
     subgraph SISKO["SISKO — Sistem Informasi Sekolah"]
         UC1(["Kelola User, Hak Akses, Saklar Menu Murid & Pengaturan GPS"])
@@ -196,7 +196,7 @@ flowchart LR
     Wali --> UC8
 
     Murid --> UC9
-    HRD --> UC10
+    Publik --> UC10
 ```
 
 ### Ringkasan Aktor & Peran
@@ -206,7 +206,7 @@ flowchart LR
 | **Admin Utama** | Mengelola seluruh sistem (*Full Akses*), saklar menu murid, koordinat & radius GPS, data master, pengumuman email, kelulusan, arsip alumni, dan log aktivitas. |
 | **Wali Kelas & Guru** | Mengelola absensi, monitoring GPS kelasnya, verifikasi izin, jadwal & bank soal CBT, koreksi ujian, e-Tugas, bobot penilaian, e-Rapor, bimbingan PKL, serta kelulusan kelasnya. |
 | **Murid Aktif** | Masuk melalui `/login-murid` (NISN + Tanggal Lahir), melakukan absen GPS/QR atau izin, mengikuti ujian CBT sesuai jadwal, mengerjakan e-Tugas, mengisi jurnal PKL, memperbarui profil, serta melihat kelulusan & mengunduh SKL. |
-| **HRD / Eksternal** | Memindai QR Code pada SKL atau Sertifikat PKL untuk memvalidasi keaslian lulusan secara publik tanpa perlu akun sekolah. |
+| **Publik** | Memindai QR Code pada SKL atau Sertifikat PKL untuk memvalidasi keaslian dokumen kelulusan/PKL secara publik tanpa perlu akun sekolah. |
 
 ---
 
@@ -264,7 +264,7 @@ erDiagram
 ## Tutorial Instalasi & Cara Mengaktifkan
 
 ### 1. Prasyarat
-* **PHP 8.1+** (ekstensi `gd`, `mbstring`, `pdo_mysql`, `zip`, `xml`, `fileinfo` aktif)
+* **PHP 8.3+** (ekstensi `gd`, `mbstring`, `pdo_mysql`, `zip`, `xml`, `fileinfo` aktif)
 * **Composer**, **Node.js & npm**
 * **MySQL / MariaDB** (Laragon / XAMPP)
 
@@ -334,7 +334,7 @@ php artisan db:seed
 | :--- | :--- | :--- |
 | **Auth & Portal Login** | `GET/POST /login`, `GET/POST /register`, `POST /logout` | Login Admin & Guru |
 | **Login Murid** | `GET/POST /login-murid`, `POST /logout-murid` | Login khusus murid (`NISN` + `Tanggal Lahir`) |
-| **Verifikasi QR Publik** | `GET /verifikasi-skl/{kelulusan}`, `GET /verifikasi-sertifikat/{penempatan}` | Validasi keaslian SKL (HRD) & Sertifikat PKL tanpa login |
+| **Verifikasi QR Publik** | `GET /verifikasi-skl/{kelulusan}`, `GET /verifikasi-sertifikat/{penempatan}` | Validasi keaslian SKL & Sertifikat PKL secara publik tanpa login |
 | **Portal Murid** | `GET /portal-murid`, `/portal-murid/absensi`, `/portal-murid/ujian`, `/portal-murid/tugas`, `GET/POST /portal-murid/profil` | Dashboard, Absen GPS/QR, CBT, Tugas, & Profil Murid |
 | **Absensi & GPS (Admin/Guru)** | `GET /dashboard`, `GET /absensi-qr`, `GET /siswa/cetak-qr`, `GET /absen-gps/monitoring`, `GET/POST /pengaturan-gps` | Scan QR, Cetak Kartu QR, Peta Sebaran GPS & Radius |
 | **Absen Kelas & Rekap** | `RESOURCE /absen-kelas`, `GET /verifikasi-izin`, `GET /kehadiran`, `GET /rekap-absensi`, `GET /rekap-terlambat` | Absen kelas, verifikasi izin, & export Excel/CSV |
@@ -374,4 +374,18 @@ php artisan db:seed
 - [x] **Modul e-Tugas:** Kelola Tugas, Soal e-Tugas, Pengumpulan & Nilai, serta Portal Pengerjaan Horizontal Siswa.
 - [x] **Modul Rapor, Ekstrakurikuler & Nilai:** Bobot Penilaian Fleksibel, Kalkulator Nilai, Ekstrakurikuler, dan e-Rapor PDF hitam-putih resmi terintegrasi.
 - [x] **Modul e-Prakerin (PKL):** Mitra DUDI, Penempatan satu/massal & pengajuan mandiri siswa, Jurnal & Absen PKL, Nilai & Sertifikat Batik/Eksklusif full-bleed, Pengaturan Surat & Sertifikat, TTD Digital (Kepala Sekolah & Guru), serta QR Code Verifikasi Keaslian.
-- [x] **Modul Kelulusan, SKL & Data Alumni:** Data Kelulusan, tarik nilai e-Rapor, ucapan personal per anak, SKL PDF hitam-putih lengkap dengan NPSN, identitas SMK, stempel resmi, TTD Kepsek, QR Code Verifikasi HRD, lampiran nilai `DISTINCT`, Arsip Data Alumni per tahun lulus, dan pemblokiran login alumni otomatis.
+- [x] **Modul Kelulusan, SKL & Data Alumni:** Data Kelulusan, tarik nilai e-Rapor, ucapan personal per anak, SKL PDF hitam-putih lengkap dengan NPSN, identitas SMK, stempel resmi, TTD Kepsek, QR Code Verifikasi Publik, lampiran nilai `DISTINCT`, Arsip Data Alumni per tahun lulus, dan pemblokiran login alumni otomatis.
+
+---
+
+## Catatan Data Dummy (Simulasi & Pengujian)
+
+Seluruh data awal yang tersedia di dalam sistem saat pengujian merupakan **data dummy (data contoh/simulasi)**, bukan data pribadi siswa maupun instansi yang sebenarnya.
+
+* **Apa itu Data Dummy?** Data dummy adalah data buatan yang sengaja diisi ke dalam database untuk menguji fungsionalitas, tampilan, cetak PDF, grafik, dan alur kerja aplikasi sebelum digunakan secara nyata di sekolah.
+* **Cakupan Data Dummy pada Aplikasi ini:**
+  * Data siswa contoh (Kelas X, XI, XII beserta NISN, NIS, TTL, dan nama orang tua contoh), serta 1 contoh arsip **Alumni Angkatan 2019**.
+  * Data akun uji coba Guru (`nadia@gmail.com`) dan Admin (`admin@gmail.com`).
+  * Data simulasi Absensi GPS (koordinat sekitar titik sekolah, jarak meter, termasuk simulasi titik di luar lingkaran/bolos, serta contoh alamat IP perangkat).
+  * Data simulasi nilai tugas, ujian CBT, e-Rapor, ekstrakurikuler, jurnal/penempatan PKL, kelulusan SKL, dan contoh tanda tangan digital.
+* **Penggunaan di Lingkungan Sekolah Nyata:** Sebelum aplikasi dipakai resmi oleh sekolah, seluruh data dummy tersebut dapat dihapus/direset dan diganti dengan data siswa, guru, mata pelajaran, serta pengaturan sekolah yang sebenarnya.
