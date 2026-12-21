@@ -17,7 +17,7 @@ class SiswaController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Siswa::with('kelas');
+        $query = Siswa::aktif()->with('kelas');
 
         if ($request->filled('search')) {
             $search = $request->search;

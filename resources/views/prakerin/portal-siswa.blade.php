@@ -1,28 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Siswa e-Prakerin (PKL)</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-sekolah.jpg') }}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-image:
-                linear-gradient(180deg, rgba(236, 254, 255, 0.86) 0%, rgba(240, 249, 255, 0.92) 100%),
-                url('{{ asset('images/bg_sekolah.png') }}');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: #0f172a;
-        }
-    </style>
-</head>
-<body class="min-h-screen p-4 sm:p-8 flex items-center justify-center">
-    <div class="w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-cyan-100 overflow-hidden grid grid-cols-1 md:grid-cols-12">
+@extends(session('portal_siswa_id') ? 'layouts.murid' : 'layouts.app')
+
+@section('title', 'Portal e-Prakerin (PKL)')
+
+@section('content')
+<div class="max-w-5xl mx-auto">
+    <div class="w-full bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border border-cyan-100 overflow-hidden grid grid-cols-1 md:grid-cols-12">
         <div class="md:col-span-4 bg-gradient-to-br from-cyan-400 via-sky-500 to-blue-600 p-6 text-white flex flex-col justify-between gap-5">
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
@@ -228,5 +210,5 @@
             }
         })();
     </script>
-</body>
-</html>
+</div>
+@endsection

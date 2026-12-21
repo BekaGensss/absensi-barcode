@@ -103,7 +103,7 @@
             <div>
                 <label for="kelas_id" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kelas</label>
                 <div class="relative">
-                    <i class="fas fa-graduation-cap absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none"></i>
+                    <i class="fas fa-chalkboard absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 pointer-events-none"></i>
                     <select
                         name="kelas_id"
                         id="kelas_id"

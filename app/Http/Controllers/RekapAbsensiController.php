@@ -19,11 +19,14 @@ class RekapAbsensiController extends Controller
      */
     public function kehadiran(Request $request)
     {
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
         $kelas_id = $request->input('kelas_id');
         $tanggal = $request->input('tanggal', Carbon::today()->toDateString());
-        $kelas = Kelas::with('siswa')->get();
+        $kelas = Kelas::with('siswa')->when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))->get();
 
-        $query = Absensi::whereDate('tanggal', $tanggal)->with(['siswa', 'kelas']);
+        $query = Absensi::whereDate('tanggal', $tanggal)
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
+            ->with(['siswa', 'kelas']);
         if ($kelas_id) {
             $query->where('kelas_id', $kelas_id);
         }
@@ -37,13 +40,15 @@ class RekapAbsensiController extends Controller
      */
     public function rekapAbsensi(Request $request)
     {
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
         $kelas_id = $request->input('kelas_id');
         $bulan = (int) $request->input('bulan', Carbon::today()->month);
         $tahun = (int) $request->input('tahun', Carbon::today()->year);
-        $kelas = Kelas::all();
+        $kelas = $kelasIds === null ? Kelas::all() : Kelas::whereIn('id', $kelasIds)->get();
 
         $query = Absensi::whereMonth('tanggal', $bulan)
                         ->whereYear('tanggal', $tahun)
+                        ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
                         ->with(['siswa', 'kelas']);
 
         if ($kelas_id) {
@@ -219,7 +224,8 @@ class RekapAbsensiController extends Controller
      */
     public function terlambat(Request $request)
     {
-        $kelas = Kelas::orderBy('nama_kelas')->get();
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
+        $kelas = Kelas::when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))->orderBy('nama_kelas')->get();
         $kelas_id = $request->input('kelas_id');
         $bulan = (int) $request->input('bulan', Carbon::today()->month);
         $tahun = (int) $request->input('tahun', Carbon::today()->year);
@@ -227,6 +233,7 @@ class RekapAbsensiController extends Controller
         $query = Absensi::where('keterangan', 'like', 'Terlambat%')
             ->whereMonth('tanggal', $bulan)
             ->whereYear('tanggal', $tahun)
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->with(['siswa', 'kelas'])
             ->orderByDesc('tanggal')
             ->orderByDesc('waktu_absen');

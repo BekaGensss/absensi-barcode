@@ -24,6 +24,7 @@ class UjianRekapNilaiController extends Controller
         return SesiUjian::with(['peserta.siswa', 'jadwal.kelas', 'jadwal.mataPelajaran', 'jadwal.periode'])
             ->when($periodeId, fn($q) => $q->whereHas('jadwal', fn($j) => $j->where('periode_ujian_id', $periodeId)))
             ->when($kelasId, fn($q) => $q->whereHas('jadwal', fn($j) => $j->where('kelas_id', $kelasId)))
+            ->when(auth()->user()?->getAccessibleKelasIds() !== null, fn($q) => $q->whereHas('jadwal', fn($j) => $j->whereIn('kelas_id', auth()->user()->getAccessibleKelasIds())))
             ->when($jadwalId, fn($q) => $q->where('jadwal_ujian_id', $jadwalId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->whereHas('peserta', function ($p) use ($search) {
@@ -36,9 +37,13 @@ class UjianRekapNilaiController extends Controller
 
     public function index(Request $request)
     {
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
         $periodes = PeriodeUjian::orderByDesc('is_active')->latest()->get();
-        $kelas = Kelas::orderBy('nama_kelas')->get();
-        $jadwals = JadwalUjian::with(['kelas', 'mataPelajaran', 'periode'])->orderByDesc('tanggal')->get();
+        $kelas = Kelas::when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))->orderBy('nama_kelas')->get();
+        $jadwals = JadwalUjian::with(['kelas', 'mataPelajaran', 'periode'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
+            ->orderByDesc('tanggal')
+            ->get();
 
         $sesis = $this->filteredQuery($request)->get();
 

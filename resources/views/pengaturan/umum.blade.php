@@ -170,6 +170,32 @@
                     </div>
                 </div>
 
+                <div class="pt-4 border-t border-slate-100 space-y-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">Saklar Menu Portal Murid (ON / OFF)</h3>
+                        <p class="text-xs text-slate-500">Nonaktifkan menu jika konten belum boleh dibuka oleh murid. Saat OFF, murid akan melihat pesan bahwa konten belum dapat dibuka.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        @php
+                            $muridMenus = [
+                                'absensi' => 'Absensi & Izin',
+                                'ujian' => 'Ujian & CBT',
+                                'tugas' => 'e-Tugas',
+                                'prakerin' => 'e-Prakerin (PKL)',
+                                'kelulusan' => 'Kelulusan & SKL',
+                                'profil' => 'Profil Murid',
+                            ];
+                        @endphp
+                        @foreach($muridMenus as $mKey => $mLabel)
+                            @php $isMenuOn = ($settings['murid_menu_' . $mKey] ?? '1') === '1'; @endphp
+                            <label class="flex items-center justify-between gap-2 p-3 rounded-xl border {{ $isMenuOn ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200' }} cursor-pointer">
+                                <span class="text-xs font-bold text-slate-800">{{ $mLabel }}</span>
+                                <input type="checkbox" name="murid_menu_{{ $mKey }}" value="1" {{ $isMenuOn ? 'checked' : '' }} class="w-4 h-4 rounded text-emerald-600">
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
                 <div class="pt-3 flex justify-end">
                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
                         <i class="fas fa-save"></i>

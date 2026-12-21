@@ -12,7 +12,9 @@ class UjianKoreksiController extends Controller
 {
     public function index(Request $request)
     {
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
         $jadwals = JadwalUjian::with(['periode', 'kelas', 'mataPelajaran'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->withCount('sesis')
             ->orderByDesc('sesis_count')
             ->orderByDesc('tanggal')

@@ -46,7 +46,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
             <div class="flex items-center gap-4">
                 <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-xl shrink-0">
-                    <i class="fa-solid fa-user-graduate"></i>
+                    <i class="fa-solid fa-users"></i>
                 </div>
                 <div>
                     <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Daftar Siswa</h1>

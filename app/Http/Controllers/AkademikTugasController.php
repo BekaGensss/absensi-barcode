@@ -16,7 +16,10 @@ class AkademikTugasController extends Controller
 {
     public function index(Request $request)
     {
-        $kelasList = Kelas::orderBy('nama_kelas')->get();
+        $kelasIds = Auth::user()?->getAccessibleKelasIds();
+        $kelasList = Kelas::when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))
+            ->orderBy('nama_kelas')
+            ->get();
         $mapelList = MataPelajaran::orderBy('nama_mapel')->get();
 
         $kelasId = $request->input('kelas_id') ?: $kelasList->first()?->id;
@@ -24,6 +27,7 @@ class AkademikTugasController extends Controller
 
         $tugasList = Tugas::with(['kelas', 'mataPelajaran', 'guru'])
             ->withCount('nilaiList')
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->when($kelasId, fn($q) => $q->where('kelas_id', $kelasId))
             ->when($mapelId, fn($q) => $q->where('mata_pelajaran_id', $mapelId))
             ->latest()
@@ -52,7 +56,12 @@ class AkademikTugasController extends Controller
 
     public function soalIndex(Request $request)
     {
-        $tugasList = Tugas::with(['kelas', 'mataPelajaran'])->withCount('soals')->latest()->get();
+        $kelasIds = Auth::user()?->getAccessibleKelasIds();
+        $tugasList = Tugas::with(['kelas', 'mataPelajaran'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
+            ->withCount('soals')
+            ->latest()
+            ->get();
         $tugasId = $request->input('tugas_id') ?: $tugasList->first()?->id;
         $selectedTugas = $tugasId ? Tugas::with(['kelas', 'mataPelajaran', 'soals'])->find($tugasId) : null;
 
@@ -61,7 +70,12 @@ class AkademikTugasController extends Controller
 
     public function penilaianIndex(Request $request)
     {
-        $tugasList = Tugas::with(['kelas', 'mataPelajaran'])->withCount('nilaiList')->latest()->get();
+        $kelasIds = Auth::user()?->getAccessibleKelasIds();
+        $tugasList = Tugas::with(['kelas', 'mataPelajaran'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
+            ->withCount('nilaiList')
+            ->latest()
+            ->get();
         $tugasId = $request->input('tugas_id') ?: $tugasList->first()?->id;
         $selectedTugas = $tugasId ? Tugas::with(['kelas', 'mataPelajaran', 'soals'])->find($tugasId) : null;
 

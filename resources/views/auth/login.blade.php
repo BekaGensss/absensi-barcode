@@ -285,7 +285,7 @@
     <div id="login-wrapper">
         <div class="login-form-card">
             <div class="login-visual">
-                <i class="fa-solid fa-graduation-cap fa-5x"></i>
+                <i class="fa-solid fa-school fa-5x"></i>
                 <h2 style="font-size: 2em; font-weight: 700; margin-top: 20px;">Selamat Datang!</h2>
                 <p style="font-weight: 300; margin-top: 10px;">Masuk untuk melanjutkan ke sistem.</p>
             </div>
@@ -318,6 +318,9 @@
                 </form>
                 <div class="flex justify-center mt-4 text-sm text-gray-600 dark:text-gray-400">
                     Belum punya akun? <a href="{{ route('register') }}" class="form-link ms-2">Daftar sekarang</a>
+                </div>
+                <div class="flex justify-center mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-400">
+                    Anda Murid? <a href="{{ route('siswa.login') }}" class="form-link ms-1.5 font-semibold">Masuk Portal Login Murid &rarr;</a>
                 </div>
             </div>
         </div>

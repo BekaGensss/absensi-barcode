@@ -86,10 +86,11 @@ class PrakerinController extends Controller
             ->latest()
             ->get();
 
-        $siswas = Siswa::with('kelas')->orderBy('nama_siswa')->get();
+        $kelasIds = $user?->getAccessibleKelasIds();
+        $siswas = Siswa::with('kelas')->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))->orderBy('nama_siswa')->get();
         $dudis = Dudi::where('is_active', true)->orderBy('nama_dudi')->get();
         $pembimbings = User::whereIn('role', ['admin', 'wali_kelas', 'guru'])->orderBy('name')->get();
-        $kelasList = Kelas::orderBy('nama_kelas')->get();
+        $kelasList = Kelas::when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))->orderBy('nama_kelas')->get();
 
         return view('prakerin.penempatan', compact(
             'penempatans', 'siswas', 'dudis', 'pembimbings', 'kelasList', 'statusFilter', 'kelasFilter', 'scope', 'isGuru'

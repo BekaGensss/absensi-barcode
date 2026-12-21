@@ -14,7 +14,9 @@ class UjianBeritaAcaraController extends Controller
 {
     public function index()
     {
+        $kelasIds = Auth::user()?->getAccessibleKelasIds();
         $jadwals = JadwalUjian::with(['periode', 'kelas', 'mataPelajaran', 'ruang', 'pengawas', 'beritaAcara'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->orderByDesc('tanggal')
             ->orderBy('jam_mulai')
             ->get();

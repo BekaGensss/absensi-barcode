@@ -64,7 +64,37 @@ class PengaturanController extends Controller
             );
         }
 
+        foreach (['absensi', 'ujian', 'tugas', 'prakerin', 'kelulusan', 'profil'] as $menuKey) {
+            Setting::updateOrCreate(
+                ['key' => 'murid_menu_' . $menuKey],
+                ['value' => $request->boolean('murid_menu_' . $menuKey) ? '1' : '0']
+            );
+        }
+
         return redirect()->route('pengaturan-umum')->with('success', 'Pengaturan umum berhasil diperbarui.');
+    }
+
+    public function pengaturanGps()
+    {
+        $settings = Setting::pluck('value', 'key')->toArray();
+
+        return view('pengaturan.gps', compact('settings'));
+    }
+
+    public function updatePengaturanGps(Request $request)
+    {
+        $data = $request->validate([
+            'gps_mode_absen' => 'required|in:both,gps,qr',
+            'gps_latitude' => 'required|numeric|between:-90,90',
+            'gps_longitude' => 'required|numeric|between:-180,180',
+            'gps_radius_meter' => 'required|integer|min:10|max:5000',
+        ]);
+
+        foreach ($data as $key => $val) {
+            Setting::updateOrCreate(['key' => $key], ['value' => (string) $val]);
+        }
+
+        return redirect()->route('pengaturan-gps')->with('success', 'Pengaturan GPS & Radius Absensi berhasil disimpan.');
     }
 
     /**

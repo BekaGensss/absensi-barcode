@@ -29,7 +29,8 @@
         $logoAbs = public_path($logoFile);
         $kopAtas = $settings['surat_pkl_kop_atas'] ?? 'YAYASAN PENDIDIKAN TEKNOLOGI INFORMATIKA';
         $kopNama = $settings['surat_pkl_kop_nama'] ?? ($settings['nama_sekolah'] ?? 'SMK TEKNIK INFORMATIKA');
-        $kopSub = $settings['surat_pkl_kop_sub'] ?? 'Jl. Pendidikan Raya No. 123 • Telp. (021) 555-0192 • Email: humas@smkti.sch.id';
+        $kopSubRaw = $settings['surat_pkl_kop_sub'] ?? 'Jl. Pendidikan Raya No. 123 | Telp. (021) 555-0192 | Email: humas@smkti.sch.id';
+        $kopSub = str_replace(['•', ' • '], [' | ', ' | '], $kopSubRaw);
         $kota = $settings['surat_pkl_kota'] ?? 'Jakarta';
         $prefix = $settings['surat_pkl_nomor_prefix'] ?? '421.5/PKL-SMK';
         $lampiran = $settings['surat_pkl_lampiran'] ?? '1 (Satu) Berkas';

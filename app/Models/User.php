@@ -43,6 +43,7 @@ class User extends Authenticatable
         'akademik_tugas' => 'Akademik: e-Tugas',
         'akademik_bobot' => 'Akademik: Atur Bobot Nilai',
         'erapor' => 'Akademik: e-Rapor',
+        'akademik_ekskul' => 'Rapor & Nilai: Ekstrakurikuler',
         'akademik_kalkulator' => 'Akademik: Kalkulator Nilai',
         'prakerin_dudi' => 'e-Prakerin: Mitra DUDI',
         'prakerin_penempatan' => 'e-Prakerin: Penempatan PKL',
@@ -50,6 +51,8 @@ class User extends Authenticatable
         'prakerin_nilai' => 'e-Prakerin: Nilai & Sertifikat PKL',
         'prakerin_surat' => 'e-Prakerin: Pengaturan Surat',
         'prakerin_sertifikat' => 'e-Prakerin: Pengaturan Sertifikat Sekolah',
+        'kelulusan_data' => 'Kelulusan: Data Kelulusan',
+        'kelulusan_skl' => 'Kelulusan: Pengaturan SKL',
     ];
 
     public const DEFAULT_NON_ADMIN_MENUS = [
@@ -133,5 +136,21 @@ class User extends Authenticatable
         }
 
         return in_array($menuKey, $this->getEffectiveMenuPermissions(), true);
+    }
+
+    /**
+     * Mengembalikan daftar ID kelas yang diampu user (null berarti semua kelas / admin).
+     */
+    public function getAccessibleKelasIds(): ?array
+    {
+        if ($this->role === 'admin') {
+            return null;
+        }
+
+        return $this->waliKelas()->pluck('id')
+            ->merge($this->kelasDiajar()->pluck('kelas.id'))
+            ->unique()
+            ->values()
+            ->all();
     }
 }

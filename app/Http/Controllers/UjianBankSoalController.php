@@ -11,7 +11,9 @@ class UjianBankSoalController extends Controller
 {
     public function index(Request $request)
     {
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
         $jadwals = JadwalUjian::with(['periode', 'kelas', 'mataPelajaran'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->orderByDesc('tanggal')
             ->get();
 

@@ -28,6 +28,10 @@ use App\Http\Controllers\UjianRekapNilaiController;
 use App\Http\Controllers\EraporController;
 use App\Http\Controllers\AkademikTugasController;
 use App\Http\Controllers\AkademikBobotController;
+use App\Http\Controllers\EkstrakurikulerController;
+use App\Http\Controllers\KelulusanController;
+use App\Http\Controllers\MuridPortalController;
+use App\Http\Controllers\SiswaPortalAuthController;
 use App\Http\Controllers\PrakerinController;
 use App\Http\Controllers\UjianSiswaController;
 use App\Models\TahunAjaran;
@@ -78,28 +82,60 @@ Route::get('/', function () {
 // Rute untuk otentikasi (login, register, dll.) tanpa batasan serentak
 Auth::routes();
 
-// Rute Absensi Mandiri, Ujian CBT, & e-Tugas Siswa (Publik — tanpa batas serentak agar aman untuk ribuan siswa di 1 WiFi)
-Route::get('/cari-siswa', [AbsensiController::class, 'cariSiswa'])->name('absensi.cariSiswa');
-Route::get('/absensi-mandiri/{nisn}', [AbsensiController::class, 'mandiri'])->name('absensi.mandiri');
-Route::post('/absensi-mandiri/{nisn}/absen', [AbsensiController::class, 'absenMandiri'])->name('absensi.absenMandiri');
-Route::post('/absensi-mandiri/{nisn}/ajukan-absen', [AbsensiController::class, 'ajukanAbsen'])->name('absensi.ajukanAbsen');
-Route::get('/siswa-dashboard/{nisn}', [AbsensiController::class, 'siswaDashboard'])->name('absensi.siswa.dashboard');
-Route::get('/ujian-masuk/{jadwal}', [UjianSiswaController::class, 'portalJadwal'])->name('ujian.siswa.portal');
-Route::get('/ujian-siswa/{nisn}/kartu', [UjianSiswaController::class, 'kartu'])->name('ujian.siswa.kartu');
-Route::post('/ujian-siswa/mulai/{jadwal}', [UjianSiswaController::class, 'mulai'])->name('ujian.siswa.mulai');
-Route::get('/ujian-siswa/sesi/{sesi}', [UjianSiswaController::class, 'kerjakan'])->name('ujian.siswa.kerjakan');
-Route::post('/ujian-siswa/sesi/{sesi}/jawaban', [UjianSiswaController::class, 'simpanJawaban'])->name('ujian.siswa.simpan-jawaban');
-Route::post('/ujian-siswa/sesi/{sesi}/tab', [UjianSiswaController::class, 'catatTab'])->name('ujian.siswa.catat-tab');
-Route::post('/ujian-siswa/sesi/{sesi}/selesai', [UjianSiswaController::class, 'selesai'])->name('ujian.siswa.selesai');
-Route::get('/ujian-siswa/sesi/{sesi}/pdf', [UjianSiswaController::class, 'downloadHasilPdf'])->name('ujian.siswa.pdf');
-Route::get('/tugas-siswa/{tugas}', [AkademikTugasController::class, 'portalSiswa'])->name('akademik.e-tugas.portal');
-Route::post('/tugas-siswa/{tugas}', [AkademikTugasController::class, 'submitSiswa'])->name('akademik.e-tugas.submit');
-Route::get('/prakerin-siswa', [PrakerinController::class, 'portalSiswa'])->name('prakerin.siswa.portal');
-Route::post('/prakerin-siswa/ajukan', [PrakerinController::class, 'portalAjukanPenempatan'])->name('prakerin.siswa.ajukan');
-Route::post('/prakerin-siswa/jurnal', [PrakerinController::class, 'portalSimpanJurnal'])->name('prakerin.siswa.jurnal');
-Route::get('/prakerin/penempatan/{penempatan}/surat', [PrakerinController::class, 'cetakSuratPengantar'])->name('prakerin.penempatan.surat');
-Route::get('/prakerin/nilai/{penempatan}/sertifikat', [PrakerinController::class, 'cetakSertifikat'])->name('prakerin.nilai.sertifikat');
+// Rute Portal Murid & Layanan Siswa (WAJIB Login Murid via /login-murid atau Login Admin/Guru — tidak lagi publik terbuka)
+Route::middleware(['murid.auth:absensi'])->group(function () {
+    Route::get('/cari-siswa', [AbsensiController::class, 'cariSiswa'])->name('absensi.cariSiswa');
+    Route::get('/absensi-mandiri/{nisn}', [AbsensiController::class, 'mandiri'])->name('absensi.mandiri');
+    Route::post('/absensi-mandiri/{nisn}/absen', [AbsensiController::class, 'absenMandiri'])->name('absensi.absenMandiri');
+    Route::post('/absensi-mandiri/{nisn}/absen-gps', [AbsensiController::class, 'absenGps'])->name('absensi.absenGps');
+    Route::post('/absensi-mandiri/{nisn}/ajukan-absen', [AbsensiController::class, 'ajukanAbsen'])->name('absensi.ajukanAbsen');
+    Route::get('/portal-murid/absensi', [MuridPortalController::class, 'absensi'])->name('murid.absensi');
+});
+
+Route::middleware(['murid.auth:ujian'])->group(function () {
+    Route::get('/siswa-dashboard/{nisn}', [AbsensiController::class, 'siswaDashboard'])->name('absensi.siswa.dashboard');
+    Route::get('/ujian-masuk/{jadwal}', [UjianSiswaController::class, 'portalJadwal'])->name('ujian.siswa.portal');
+    Route::get('/ujian-siswa/{nisn}/kartu', [UjianSiswaController::class, 'kartu'])->name('ujian.siswa.kartu');
+    Route::post('/ujian-siswa/mulai/{jadwal}', [UjianSiswaController::class, 'mulai'])->name('ujian.siswa.mulai');
+    Route::get('/ujian-siswa/sesi/{sesi}', [UjianSiswaController::class, 'kerjakan'])->name('ujian.siswa.kerjakan');
+    Route::post('/ujian-siswa/sesi/{sesi}/jawaban', [UjianSiswaController::class, 'simpanJawaban'])->name('ujian.siswa.simpan-jawaban');
+    Route::post('/ujian-siswa/sesi/{sesi}/tab', [UjianSiswaController::class, 'catatTab'])->name('ujian.siswa.catat-tab');
+    Route::post('/ujian-siswa/sesi/{sesi}/selesai', [UjianSiswaController::class, 'selesai'])->name('ujian.siswa.selesai');
+    Route::get('/ujian-siswa/sesi/{sesi}/pdf', [UjianSiswaController::class, 'downloadHasilPdf'])->name('ujian.siswa.pdf');
+    Route::get('/portal-murid/ujian', [MuridPortalController::class, 'ujian'])->name('murid.ujian');
+});
+
+Route::middleware(['murid.auth:tugas'])->group(function () {
+    Route::get('/tugas-siswa/{tugas}', [AkademikTugasController::class, 'portalSiswa'])->name('akademik.e-tugas.portal');
+    Route::post('/tugas-siswa/{tugas}', [AkademikTugasController::class, 'submitSiswa'])->name('akademik.e-tugas.submit');
+    Route::get('/portal-murid/tugas', [MuridPortalController::class, 'tugas'])->name('murid.tugas');
+});
+
+Route::middleware(['murid.auth:prakerin'])->group(function () {
+    Route::get('/prakerin-siswa', [PrakerinController::class, 'portalSiswa'])->name('prakerin.siswa.portal');
+    Route::post('/prakerin-siswa/ajukan', [PrakerinController::class, 'portalAjukanPenempatan'])->name('prakerin.siswa.ajukan');
+    Route::post('/prakerin-siswa/jurnal', [PrakerinController::class, 'portalSimpanJurnal'])->name('prakerin.siswa.jurnal');
+    Route::get('/prakerin/penempatan/{penempatan}/surat', [PrakerinController::class, 'cetakSuratPengantar'])->name('prakerin.penempatan.surat');
+    Route::get('/prakerin/nilai/{penempatan}/sertifikat', [PrakerinController::class, 'cetakSertifikat'])->name('prakerin.nilai.sertifikat');
+});
+
+Route::get('/portal-murid', [MuridPortalController::class, 'dashboard'])->middleware('murid.auth')->name('murid.dashboard');
+Route::get('/portal-murid/profil', [MuridPortalController::class, 'profil'])->middleware('murid.auth:profil')->name('murid.profil');
+Route::post('/portal-murid/profil', [MuridPortalController::class, 'updateProfil'])->middleware('murid.auth:profil')->name('murid.profil.update');
+
+// Verifikasi QR Code Sertifikat PKL & SKL (Publik untuk pihak eksternal scan QR)
 Route::get('/verifikasi-sertifikat/{penempatan}', [PrakerinController::class, 'verifikasiSertifikat'])->name('prakerin.verifikasi-sertifikat');
+Route::get('/verifikasi-skl/{kelulusan}', [KelulusanController::class, 'verifikasiSkl'])->name('kelulusan.verifikasi-skl');
+
+// Login & Portal Murid (terpisah 100% dari login Admin/Guru)
+Route::get('/login-murid', [SiswaPortalAuthController::class, 'showLogin'])->name('siswa.login');
+Route::post('/login-murid', [SiswaPortalAuthController::class, 'login'])->name('siswa.login.submit');
+Route::post('/logout-murid', [SiswaPortalAuthController::class, 'logout'])->name('siswa.logout');
+
+Route::middleware(['murid.auth:kelulusan'])->group(function () {
+    Route::get('/cek-kelulusan', [KelulusanController::class, 'portalCek'])->name('kelulusan.portal');
+    Route::get('/kelulusan/skl/{siswa}', [KelulusanController::class, 'cetakSkl'])->name('kelulusan.skl');
+});
 
 // --- Grup rute yang hanya bisa diakses setelah login ---
 Route::middleware(['auth'])->group(function () {
@@ -269,6 +305,16 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/akademik/kalkulator', [AkademikBobotController::class, 'kalkulator'])->name('akademik.kalkulator');
     });
 
+    Route::middleware(['checkrole:menu:akademik_ekskul'])->group(function () {
+        Route::get('/akademik/ekstrakurikuler', [EkstrakurikulerController::class, 'index'])->name('akademik.ekskul');
+        Route::post('/akademik/ekstrakurikuler/master', [EkstrakurikulerController::class, 'storeMaster'])->name('akademik.ekskul.master.store');
+        Route::delete('/akademik/ekstrakurikuler/master/{ekskul}', [EkstrakurikulerController::class, 'destroyMaster'])->name('akademik.ekskul.master.destroy');
+        Route::post('/akademik/ekstrakurikuler/nilai', [EkstrakurikulerController::class, 'storeNilai'])->name('akademik.ekskul.nilai.store');
+        Route::patch('/akademik/ekstrakurikuler/nilai/{nilai}', [EkstrakurikulerController::class, 'updateNilai'])->name('akademik.ekskul.nilai.update');
+        Route::delete('/akademik/ekstrakurikuler/nilai-all', [EkstrakurikulerController::class, 'destroyAllNilai'])->name('akademik.ekskul.nilai.destroy-all');
+        Route::delete('/akademik/ekstrakurikuler/nilai/{nilai}', [EkstrakurikulerController::class, 'destroyNilai'])->name('akademik.ekskul.nilai.destroy');
+    });
+
     // --- Grup rute e-Prakerin (PKL) ---
     Route::middleware(['checkrole:menu:prakerin_dudi'])->group(function () {
         Route::get('/prakerin/dudi', [PrakerinController::class, 'dudiIndex'])->name('prakerin.dudi');
@@ -305,6 +351,21 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/prakerin/pengaturan-sertifikat', [PrakerinController::class, 'updatePengaturanSertifikat'])->name('prakerin.pengaturan-sertifikat.update');
     });
 
+    // --- Grup rute Kelulusan & SKL ---
+    Route::middleware(['checkrole:menu:kelulusan_data'])->group(function () {
+        Route::get('/kelulusan', [KelulusanController::class, 'index'])->name('kelulusan.index');
+        Route::post('/kelulusan/tarik-rapor', [KelulusanController::class, 'tarikRapor'])->name('kelulusan.tarik-rapor');
+        Route::post('/kelulusan/luluskan-semua', [KelulusanController::class, 'luluskanSemua'])->name('kelulusan.luluskan-semua');
+        Route::post('/kelulusan/arsipkan-alumni', [KelulusanController::class, 'arsipkanAlumni'])->name('kelulusan.arsipkan-alumni');
+        Route::get('/kelulusan/alumni', [KelulusanController::class, 'alumni'])->name('kelulusan.alumni');
+        Route::patch('/kelulusan/siswa/{siswa}', [KelulusanController::class, 'updateSiswa'])->name('kelulusan.update-siswa');
+    });
+
+    Route::middleware(['checkrole:menu:kelulusan_skl'])->group(function () {
+        Route::get('/kelulusan/pengaturan-skl', [KelulusanController::class, 'pengaturanSkl'])->name('kelulusan.pengaturan-skl');
+        Route::post('/kelulusan/pengaturan-skl', [KelulusanController::class, 'updatePengaturanSkl'])->name('kelulusan.pengaturan-skl.update');
+    });
+
     // --- Grup rute khusus Admin Utama ---
     Route::middleware(['checkrole:admin'])->group(function () {
         Route::get('/log-aktivitas', [ActivityLogController::class, 'index'])->name('log-aktivitas.index');
@@ -312,5 +373,9 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('users', UserController::class);
         Route::get('/pengaturan-umum', [PengaturanController::class, 'pengaturanUmum'])->name('pengaturan-umum');
         Route::put('/pengaturan-umum/update', [PengaturanController::class, 'updatePengaturanUmum'])->name('pengaturan-umum.update');
+        Route::get('/pengaturan-gps', [PengaturanController::class, 'pengaturanGps'])->name('pengaturan-gps');
+        Route::post('/pengaturan-gps', [PengaturanController::class, 'updatePengaturanGps'])->name('pengaturan-gps.update');
     });
+
+    Route::get('/absen-gps/monitoring', [AbsensiController::class, 'monitoringGps'])->middleware('checkrole:menu:absensi_qr')->name('absensi.monitoring-gps');
 });

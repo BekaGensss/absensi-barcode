@@ -15,11 +15,29 @@ class Siswa extends Model
     protected $fillable = [
         'nama_siswa',
         'nisn',
+        'nis',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'nama_orang_tua',
         'email',
         'qr_code_path',
         'foto',
         'kelas_id',
+        'status_siswa',
+        'tahun_lulus',
+        'kelas_terakhir',
+        'program_keahlian',
     ];
+
+    public function scopeAktif($query)
+    {
+        return $query->where('status_siswa', 'aktif');
+    }
+
+    public function scopeAlumni($query)
+    {
+        return $query->where('status_siswa', 'lulus');
+    }
 
     /**
      * Relasi dengan tabel Kelas

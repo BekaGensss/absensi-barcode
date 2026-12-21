@@ -11,11 +11,13 @@ class VerifikasiIzinController extends Controller
 {
     public function index(Request $request)
     {
-        $kelas = Kelas::orderBy('nama_kelas')->get();
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
+        $kelas = Kelas::when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))->orderBy('nama_kelas')->get();
         $kelas_id = $request->input('kelas_id');
         $status_verifikasi = $request->input('status_verifikasi', 'all');
 
         $query = Absensi::whereIn('status', ['Izin', 'Sakit'])
+            ->when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds))
             ->with(['siswa', 'kelas'])
             ->orderByDesc('tanggal')
             ->orderByDesc('id');

@@ -17,16 +17,20 @@ class HomeController extends Controller
     {
         // Ambil semua pengumuman yang aktif
         $pengumuman = Pengumuman::where('is_active', true)->get();
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
 
         // Data dinamis untuk kartu ringkasan
-        $totalSiswa = Siswa::count();
-        $kehadiranHariIni = Absensi::whereDate('tanggal', Carbon::today())
+        $siswaBase = Siswa::when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
+        $absensiBase = Absensi::when($kelasIds !== null, fn ($q) => $q->whereIn('kelas_id', $kelasIds));
+
+        $totalSiswa = (clone $siswaBase)->count();
+        $kehadiranHariIni = (clone $absensiBase)->whereDate('tanggal', Carbon::today())
                                    ->where('status', 'Hadir')
                                    ->count();
-        $izinSakitHariIni = Absensi::whereDate('tanggal', Carbon::today())
+        $izinSakitHariIni = (clone $absensiBase)->whereDate('tanggal', Carbon::today())
                                    ->whereIn('status', ['Izin', 'Sakit'])
                                    ->count();
-        $tidakHadirHariIni = $totalSiswa - ($kehadiranHariIni + $izinSakitHariIni);
+        $tidakHadirHariIni = max(0, $totalSiswa - ($kehadiranHariIni + $izinSakitHariIni));
         
         // Data dinamis untuk grafik
         $labels = [];
@@ -39,14 +43,13 @@ class HomeController extends Controller
             $date = Carbon::now()->subDays($i);
             $labels[] = $date->format('D'); // e.g., "Mon", "Tue"
             
-            $hadirData[] = Absensi::whereDate('tanggal', $date)->where('status', 'Hadir')->count();
-            $izinSakitData[] = Absensi::whereDate('tanggal', $date)->whereIn('status', ['Izin', 'Sakit'])->count();
-            $tidakHadirData[] = $totalSiswa - (Absensi::whereDate('tanggal', $date)->whereIn('status', ['Hadir', 'Izin', 'Sakit'])->count());
+            $hadirData[] = (clone $absensiBase)->whereDate('tanggal', $date)->where('status', 'Hadir')->count();
+            $izinSakitData[] = (clone $absensiBase)->whereDate('tanggal', $date)->whereIn('status', ['Izin', 'Sakit'])->count();
+            $tidakHadirData[] = max(0, $totalSiswa - ((clone $absensiBase)->whereDate('tanggal', $date)->whereIn('status', ['Hadir', 'Izin', 'Sakit'])->count()));
         }
 
-        // --- BAGIAN KRUSIAL YANG HARUS ADA DI CONTROLLER ANDA ---
-        // Mengambil semua siswa dan absensi mereka hari ini
-        $siswaHariIni = Siswa::with(['absensis' => function ($query) {
+        // Mengambil siswa sesuai kelas binaan/ajaran dan absensi mereka hari ini
+        $siswaHariIni = (clone $siswaBase)->with(['kelas', 'absensis' => function ($query) {
                                    $query->whereDate('tanggal', Carbon::today());
                                }])
                                ->get();

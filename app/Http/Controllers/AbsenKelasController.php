@@ -14,8 +14,12 @@ class AbsenKelasController extends Controller
 {
     public function index(Request $request)
     {
-        $kelas = Kelas::all();
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
+        $kelas = $kelasIds === null ? Kelas::all() : Kelas::whereIn('id', $kelasIds)->get();
         $selected_kelas_id = $request->input('kelas_id');
+        if ($kelasIds !== null && !$selected_kelas_id && $kelas->count() === 1) {
+            $selected_kelas_id = $kelas->first()->id;
+        }
         $siswa_list = collect();
         $search = $request->input('search');
 

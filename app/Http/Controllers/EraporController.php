@@ -48,7 +48,8 @@ class EraporController extends Controller
     public function index(Request $request)
     {
         $tahunAjaranAktif = TahunAjaran::where('is_active', true)->first() ?? TahunAjaran::first();
-        $kelasList = Kelas::orderBy('nama_kelas')->get();
+        $kelasIds = auth()->user()?->getAccessibleKelasIds();
+        $kelasList = Kelas::when($kelasIds !== null, fn ($q) => $q->whereIn('id', $kelasIds))->orderBy('nama_kelas')->get();
         $mapelList = MataPelajaran::orderBy('nama_mapel')->get();
 
         $kelasId = $request->input('kelas_id') ?: $kelasList->first()?->id;
@@ -204,9 +205,9 @@ class EraporController extends Controller
             ->with('success', "Berhasil sinkronisasi nilai Kehadiran, e-Tugas, & CBT untuk {$updated} siswa sesuai bobot aktif.");
     }
 
-    public function cetakSiswa(Siswa $siswa)
+    public function cetakSiswa(Request $request, Siswa $siswa)
     {
-        $siswa->load('kelas');
+        $siswa->load(['kelas.waliKelas']);
         $ta = TahunAjaran::where('is_active', true)->first() ?? TahunAjaran::first();
         $rapors = NilaiRapor::with('mataPelajaran')
             ->where('siswa_id', $siswa->id)
@@ -221,8 +222,20 @@ class EraporController extends Controller
             'Alpa' => $absen->where('status', 'Alpa')->count(),
         ];
         $weights = $this->getWeights();
+        $settings = \App\Models\Setting::pluck('value', 'key')->toArray();
+        $ekskuls = \App\Models\NilaiEkstrakurikuler::with('ekstrakurikuler')
+            ->where('siswa_id', $siswa->id)
+            ->when($ta, fn($q) => $q->where('tahun_ajaran_id', $ta->id))
+            ->get();
 
-        $pdf = Pdf::loadView('erapor.cetak-pdf', compact('siswa', 'ta', 'rapors', 'rekapAbsen', 'weights'))->setPaper('a4', 'portrait');
-        return $pdf->download('Rapor_' . $siswa->nisn . '.pdf');
+        $pdf = Pdf::loadView('erapor.cetak-pdf', compact('siswa', 'ta', 'rapors', 'rekapAbsen', 'weights', 'settings', 'ekskuls'))
+            ->setPaper('a4', 'portrait');
+
+        $filename = 'Rapor_' . $siswa->nisn . '.pdf';
+        if ($request->input('mode') === 'view') {
+            return $pdf->stream($filename);
+        }
+
+        return $pdf->download($filename);
     }
 }

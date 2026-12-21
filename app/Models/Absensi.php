@@ -24,6 +24,11 @@ class Absensi extends Model
         'keterangan',
         'status_verifikasi',
         'attachment', // Kolom baru untuk lampiran
+        'latitude',
+        'longitude',
+        'jarak_meter',
+        'metode_absen',
+        'ip_address',
     ];
 
     /**

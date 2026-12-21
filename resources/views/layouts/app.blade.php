@@ -444,8 +444,9 @@
                         $hasMasterMenu = $u->hasMenuAccess('siswa') || $u->hasMenuAccess('cetak_qr') || $u->hasMenuAccess('wali_kelas') || $u->hasMenuAccess('kelas') || $u->hasMenuAccess('tahun_ajaran') || $u->hasMenuAccess('jadwal_mengajar');
                         $hasUjianMenu = $u->hasMenuAccess('ujian_periode') || $u->hasMenuAccess('ujian_jadwal') || $u->hasMenuAccess('ujian_kartu') || $u->hasMenuAccess('ujian_bank_soal') || $u->hasMenuAccess('ujian_berita_acara') || $u->hasMenuAccess('ujian_koreksi') || $u->hasMenuAccess('ujian_rekap_nilai');
                         $hasTugasMenu = $u->hasMenuAccess('akademik_tugas');
-                        $hasRaporMenu = $u->hasMenuAccess('akademik_bobot') || $u->hasMenuAccess('erapor') || $u->hasMenuAccess('akademik_kalkulator');
+                        $hasRaporMenu = $u->hasMenuAccess('akademik_bobot') || $u->hasMenuAccess('erapor') || $u->hasMenuAccess('akademik_ekskul') || $u->hasMenuAccess('akademik_kalkulator');
                         $hasPrakerinMenu = $u->hasMenuAccess('prakerin_dudi') || $u->hasMenuAccess('prakerin_penempatan') || $u->hasMenuAccess('prakerin_jurnal') || $u->hasMenuAccess('prakerin_nilai') || $u->hasMenuAccess('prakerin_surat') || $u->hasMenuAccess('prakerin_sertifikat');
+                        $hasKelulusanMenu = $u->hasMenuAccess('kelulusan_data') || $u->hasMenuAccess('kelulusan_skl');
                         $hasAkademikMenu = $hasTugasMenu || $hasRaporMenu;
                     @endphp
 
@@ -460,14 +461,43 @@
                         </li>
                     @endif
 
-                    @if($u->hasMenuAccess('absensi_qr'))
+                    @if($u->hasMenuAccess('absensi_qr') || $u->hasMenuAccess('cetak_qr'))
                         <li>
-                            <a href="{{ route('absensi-qr.scanner') }}" class="nav-link {{ is_active('absensi-qr.scanner') }}" title="Absen QR">
+                            <button type="button" class="nav-link {{ is_parent_active(['absensi-qr', 'siswa/cetak-qr']) }}" title="Absen QR Code" onclick="toggleSubMenu('absen-qr-submenu', this)">
                                 <span class="nav-link-inner">
                                     <i class="fas fa-qrcode nav-icon"></i>
-                                    <span class="nav-label">Absen QR</span>
+                                    <span class="nav-label">Absen QR Code</span>
                                 </span>
-                            </a>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="absen-qr-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('absensi_qr'))
+                                    <li><a href="{{ route('absensi-qr.scanner') }}" class="submenu-link {{ is_active('absensi-qr.scanner') }}">Scan Absen QR</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('cetak_qr'))
+                                    <li><a href="{{ route('siswa.cetak-qr') }}" class="submenu-link {{ is_active('siswa.cetak-qr') }}">Cetak Kartu QR</a></li>
+                                @endif
+                            </ul>
+                        </li>
+                    @endif
+
+                    @if($u->hasMenuAccess('absensi_qr') || $u->role === 'admin')
+                        <li>
+                            <button type="button" class="nav-link {{ is_parent_active(['absen-gps', 'pengaturan-gps']) }}" title="Absen GPS" onclick="toggleSubMenu('absen-gps-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-location-crosshairs nav-icon"></i>
+                                    <span class="nav-label">Absen GPS</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="absen-gps-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('absensi_qr'))
+                                    <li><a href="{{ route('absensi.monitoring-gps') }}" class="submenu-link {{ is_active('absensi.monitoring-gps') }}">Monitoring Absen GPS</a></li>
+                                @endif
+                                @if($u->role === 'admin')
+                                    <li><a href="{{ route('pengaturan-gps') }}" class="submenu-link {{ is_active('pengaturan-gps') }}">Pengaturan GPS &amp; Radius</a></li>
+                                @endif
+                            </ul>
                         </li>
                     @endif
 
@@ -516,7 +546,7 @@
                         </li>
                     @endif
 
-                    @if($hasMasterMenu || $hasUjianMenu || $hasAkademikMenu || $hasPrakerinMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
+                    @if($hasMasterMenu || $hasUjianMenu || $hasAkademikMenu || $hasPrakerinMenu || $hasKelulusanMenu || $u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
                         <div class="nav-section-title pt-3">Manajemen Data</div>
                     @endif
 
@@ -606,7 +636,7 @@
 
                     @if($hasRaporMenu)
                         <li>
-                            <button type="button" class="nav-link {{ request()->is('akademik/bobot-nilai*', 'akademik/kalkulator*', 'erapor*') ? 'active' : '' }}" title="Rapor & Nilai" onclick="toggleSubMenu('rapor-submenu', this)">
+                            <button type="button" class="nav-link {{ request()->is('akademik/bobot-nilai*', 'akademik/kalkulator*', 'akademik/ekstrakurikuler*', 'erapor*') ? 'active' : '' }}" title="Rapor & Nilai" onclick="toggleSubMenu('rapor-submenu', this)">
                                 <span class="nav-link-inner">
                                     <i class="fas fa-award nav-icon"></i>
                                     <span class="nav-label">Rapor &amp; Nilai</span>
@@ -619,6 +649,9 @@
                                 @endif
                                 @if($u->hasMenuAccess('erapor'))
                                     <li><a href="{{ route('erapor.index') }}" class="submenu-link {{ is_active('erapor.index') }}">e-Rapor</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('akademik_ekskul'))
+                                    <li><a href="{{ route('akademik.ekskul') }}" class="submenu-link {{ is_active('akademik.ekskul') }}">Ekstrakurikuler</a></li>
                                 @endif
                                 @if($u->hasMenuAccess('akademik_kalkulator'))
                                     <li><a href="{{ route('akademik.kalkulator') }}" class="submenu-link {{ is_active('akademik.kalkulator') }}">Kalkulator Nilai</a></li>
@@ -659,9 +692,31 @@
                         </li>
                     @endif
 
+                    @if($hasKelulusanMenu)
+                        <li>
+                            <button type="button" class="nav-link {{ request()->is('kelulusan*') ? 'active' : '' }}" title="Kelulusan" onclick="toggleSubMenu('kelulusan-submenu', this)">
+                                <span class="nav-link-inner">
+                                    <i class="fas fa-award nav-icon"></i>
+                                    <span class="nav-label">Kelulusan</span>
+                                </span>
+                                <i class="fas fa-chevron-down nav-chevron"></i>
+                            </button>
+                            <ul id="kelulusan-submenu" class="submenu mt-1 space-y-1">
+                                @if($u->hasMenuAccess('kelulusan_data'))
+                                    <li><a href="{{ route('kelulusan.index') }}" class="submenu-link {{ is_active('kelulusan.index') }}">Data Kelulusan</a></li>
+                                    <li><a href="{{ route('kelulusan.alumni') }}" class="submenu-link {{ is_active('kelulusan.alumni') }}">Data Alumni</a></li>
+                                @endif
+                                @if($u->hasMenuAccess('kelulusan_skl'))
+                                    <li><a href="{{ route('kelulusan.pengaturan-skl') }}" class="submenu-link {{ is_active('kelulusan.pengaturan-skl') }}">Pengaturan SKL</a></li>
+                                @endif
+                                <li><a href="{{ route('siswa.login') }}" target="_blank" class="submenu-link">Portal Login Murid</a></li>
+                            </ul>
+                        </li>
+                    @endif
+
                     @if($u->role === 'admin' || $u->hasMenuAccess('pengumuman'))
                         <li>
-                            <button type="button" class="nav-link {{ is_parent_active(['users', 'pengaturan-umum', 'pengumuman', 'log-aktivitas']) }}" title="Pengaturan" onclick="toggleSubMenu('pengaturan-submenu', this)">
+                            <button type="button" class="nav-link {{ is_parent_active(['users', 'pengaturan-umum', 'pengaturan-gps', 'pengumuman', 'log-aktivitas']) }}" title="Pengaturan" onclick="toggleSubMenu('pengaturan-submenu', this)">
                                 <span class="nav-link-inner">
                                     <i class="fas fa-sliders nav-icon"></i>
                                     <span class="nav-label">Pengaturan</span>

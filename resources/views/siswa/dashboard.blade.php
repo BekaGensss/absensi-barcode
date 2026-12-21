@@ -67,9 +67,15 @@
                         </div>
                     </div>
                 </div>
-                <div class="shrink-0">
+                <div class="shrink-0 flex flex-wrap items-center gap-2">
+                    <a href="{{ route('murid.absensi') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-xs shadow-md hover:bg-emerald-600 transition">
+                        <i class="fas fa-qrcode"></i> Absen &amp; QR Saya
+                    </a>
                     <a href="{{ route('prakerin.siswa.portal', ['nisn' => $siswa->nisn]) }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-sky-700 font-extrabold text-xs shadow-md hover:bg-sky-50 transition">
                         <i class="fas fa-briefcase"></i> Portal e-Prakerin (PKL)
+                    </a>
+                    <a href="{{ route('siswa.login') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/20 hover:bg-white/30 border border-white/30 text-white font-extrabold text-xs shadow-sm transition">
+                        <i class="fas fa-award"></i> Cek Kelulusan &amp; SKL
                     </a>
                 </div>
             </div>
@@ -133,6 +139,12 @@
                                     </div>
                                 </div>
 
+                                @php
+                                    $tglJd = $jd->tanggal instanceof \Carbon\CarbonInterface ? $jd->tanggal->format('Y-m-d') : substr((string) $jd->tanggal, 0, 10);
+                                    $wMulaiJd = \Carbon\Carbon::parse($tglJd . ' ' . $jd->jam_mulai, 'Asia/Jakarta');
+                                    $wSelesaiJd = \Carbon\Carbon::parse($tglJd . ' ' . $jd->jam_selesai, 'Asia/Jakarta');
+                                    $nowJd = now('Asia/Jakarta');
+                                @endphp
                                 @if($sesiSiswa && $sesiSiswa->status !== 'Mengerjakan')
                                     <div class="flex flex-wrap items-center gap-2 shrink-0">
                                         <span class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-extrabold">
@@ -142,6 +154,14 @@
                                             <i class="fas fa-file-pdf mr-1"></i> PDF Hasil &amp; Soal
                                         </a>
                                     </div>
+                                @elseif($nowJd->gt($wSelesaiJd))
+                                    <span class="px-3.5 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold shrink-0">
+                                        <i class="fas fa-clock mr-1"></i> Terlewat
+                                    </span>
+                                @elseif($nowJd->lt($wMulaiJd))
+                                    <span class="px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-700 text-xs font-extrabold shrink-0">
+                                        <i class="fas fa-hourglass-start mr-1"></i> Belum Dimulai
+                                    </span>
                                 @else
                                     <form action="{{ route('ujian.siswa.mulai', $jd->id) }}" method="POST" class="flex items-center gap-2 shrink-0">
                                         @csrf

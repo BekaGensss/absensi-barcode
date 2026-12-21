@@ -68,5 +68,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         // Menambahkan alias untuk middleware CheckRole yang sudah Anda buat
         'checkrole' => \App\Http\Middleware\CheckRole::class,
+        'murid.auth' => \App\Http\Middleware\PortalMuridAuthMiddleware::class,
     ];
 }

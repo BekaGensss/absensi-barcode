@@ -74,7 +74,7 @@
             </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Kop Baris Bawah (Alamat, Telepon, Email, Website)</label>
-                <input type="text" name="surat_pkl_kop_sub" value="{{ $settings['surat_pkl_kop_sub'] ?? 'Jl. Pendidikan Raya No. 123 • Telp. (021) 555-0192 • Email: humas@smkti.sch.id' }}"
+                <input type="text" name="surat_pkl_kop_sub" value="{{ $settings['surat_pkl_kop_sub'] ?? 'Jl. Pendidikan Raya No. 123 | Telp. (021) 555-0192 | Email: humas@smkti.sch.id' }}"
                     class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-sky-400 outline-none">
             </div>
         </div>

@@ -56,6 +56,18 @@ class UjianSiswaController extends Controller
 
     public function mulai(Request $request, JadwalUjian $jadwal)
     {
+        $tglStr = $jadwal->tanggal instanceof \Carbon\CarbonInterface ? $jadwal->tanggal->format('Y-m-d') : substr((string) $jadwal->tanggal, 0, 10);
+        $waktuMulai = \Carbon\Carbon::parse($tglStr . ' ' . $jadwal->jam_mulai, 'Asia/Jakarta');
+        $waktuSelesai = \Carbon\Carbon::parse($tglStr . ' ' . $jadwal->jam_selesai, 'Asia/Jakarta');
+        $nowWib = now('Asia/Jakarta');
+
+        if ($nowWib->gt($waktuSelesai)) {
+            return redirect()->back()->withInput()->with('error', 'Jadwal ujian ini sudah terlewat (berakhir pada ' . $waktuSelesai->format('H:i') . ' WIB).');
+        }
+        if ($nowWib->lt($waktuMulai)) {
+            return redirect()->back()->withInput()->with('error', 'Ujian belum dimulai. Jadwal dibuka pukul ' . $waktuMulai->format('H:i') . ' WIB.');
+        }
+
         $data = $request->validate([
             'nisn' => 'required|string',
             'token_ujian' => 'required|string',
